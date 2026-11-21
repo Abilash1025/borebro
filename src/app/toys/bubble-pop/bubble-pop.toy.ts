@@ -78,7 +78,8 @@ interface Burst {
       }
       .stage {
         position: relative;
-        min-height: 420px;
+        min-height: min(52vh, 420px);
+        height: min(58vh, 480px);
         border: 1px solid var(--bb-line);
         border-radius: var(--bb-radius);
         background:
@@ -86,16 +87,27 @@ interface Burst {
           var(--bb-panel);
         overflow: hidden;
         cursor: crosshair;
+        touch-action: manipulation;
       }
       .hint {
         position: absolute;
         top: 0.85rem;
         left: 0.9rem;
+        right: 0.9rem;
         margin: 0;
         z-index: 2;
         color: var(--bb-muted);
         font-weight: 550;
         font-size: 0.85rem;
+      }
+      @media (max-width: 640px) {
+        .stage {
+          min-height: min(46vh, 320px);
+          height: min(50vh, 360px);
+        }
+        .hint {
+          font-size: 0.78rem;
+        }
       }
       .bubble {
         position: absolute;

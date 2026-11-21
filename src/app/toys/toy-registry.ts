@@ -23,6 +23,14 @@ import { UnitLabToy } from './unit-lab/unit-lab.toy';
 import { CoinFlipToy } from './coin-flip/coin-flip.toy';
 import { MemoryGridToy } from './memory-grid/memory-grid.toy';
 import { ReactionLabToy } from './reaction-lab/reaction-lab.toy';
+import { Twenty48Toy } from './twenty48/twenty48.toy';
+import { DailyWordToy } from './daily-word/daily-word.toy';
+import { MinesweeperToy } from './minesweeper/minesweeper.toy';
+import { MiniSudokuToy } from './mini-sudoku/mini-sudoku.toy';
+import { SnakeToy } from './snake/snake.toy';
+import { BrickBreakerToy } from './brick-breaker/brick-breaker.toy';
+import { SimonToy } from './simon/simon.toy';
+import { TicTacToeToy } from './tic-tac-toe/tic-tac-toe.toy';
 
 export const TOY_COMPONENT_MAP: Record<string, Type<unknown>> = {
   'bubble-pop': BubblePopToy,
@@ -49,4 +57,12 @@ export const TOY_COMPONENT_MAP: Record<string, Type<unknown>> = {
   'coin-flip': CoinFlipToy,
   'memory-grid': MemoryGridToy,
   'reaction-lab': ReactionLabToy,
+  twenty48: Twenty48Toy,
+  'daily-word': DailyWordToy,
+  minesweeper: MinesweeperToy,
+  'mini-sudoku': MiniSudokuToy,
+  snake: SnakeToy,
+  'brick-breaker': BrickBreakerToy,
+  simon: SimonToy,
+  'tic-tac-toe': TicTacToeToy,
 };

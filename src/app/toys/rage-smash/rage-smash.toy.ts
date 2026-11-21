@@ -55,6 +55,7 @@ interface Shard {
       }
       .hud {
         display: flex;
+        flex-wrap: wrap;
         gap: 1rem;
       }
       .hud span {
@@ -71,11 +72,13 @@ interface Shard {
       }
       .stage {
         position: relative;
-        min-height: 400px;
+        min-height: min(52vh, 400px);
+        height: min(58vh, 460px);
         border: 1px solid var(--bb-line);
         border-radius: var(--bb-radius);
-        background: #141414;
+        background: var(--bb-navy);
         overflow: hidden;
+        touch-action: manipulation;
       }
       .stage.shake {
         animation: shake 220ms linear;
@@ -93,7 +96,7 @@ interface Shard {
         width: 58px;
         height: 58px;
         border: 0;
-        background: #f4f0e6;
+        background: var(--bb-panel);
         cursor: pointer;
       }
       .box {
@@ -111,7 +114,7 @@ interface Shard {
         position: absolute;
         width: 8px;
         height: 8px;
-        background: #f4f0e6;
+        background: var(--bb-panel);
         transform: translate(-50%, -50%);
         animation: shard 380ms ease forwards;
         pointer-events: none;
@@ -125,10 +128,25 @@ interface Shard {
       p {
         position: absolute;
         left: 0.85rem;
+        right: 0.85rem;
         bottom: 0.75rem;
         margin: 0;
-        color: rgba(244, 240, 230, 0.7);
+        color: rgba(255, 252, 246, 0.7);
         font-weight: 550;
+      }
+      @media (max-width: 640px) {
+        .stage {
+          min-height: min(46vh, 300px);
+          height: min(50vh, 340px);
+        }
+        .shape {
+          width: 48px;
+          height: 48px;
+        }
+        .slash {
+          width: 58px;
+          height: 14px;
+        }
       }
     `,
   ],

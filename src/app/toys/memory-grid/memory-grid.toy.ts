@@ -11,13 +11,13 @@ interface Card {
   selector: 'app-memory-grid-toy',
   standalone: true,
   template: `
-    <div class="shell">
-      <div class="hud">
-        <div><span>Moves</span><strong>{{ moves }}</strong></div>
-        <div><span>Matched</span><strong>{{ matchedPairs }}/8</strong></div>
+    <div class="toy-shell">
+      <div class="toy-hud">
+        <div class="toy-stat"><span>Moves</span><strong>{{ moves }}</strong></div>
+        <div class="toy-stat"><span>Matched</span><strong>{{ matchedPairs }}/8</strong></div>
         <button type="button" class="bb-btn bb-btn--ghost" (click)="newGame()">New game</button>
       </div>
-      <div class="grid">
+      <div class="board">
         @for (card of cards; track card.id) {
           <button
             type="button"
@@ -30,35 +30,12 @@ interface Card {
           </button>
         }
       </div>
-      <p>{{ status }}</p>
+      <p class="toy-hint">{{ status }}</p>
     </div>
   `,
   styles: [
     `
-      .shell {
-        display: grid;
-        gap: 0.85rem;
-      }
-      .hud {
-        display: flex;
-        gap: 1rem;
-        flex-wrap: wrap;
-        align-items: end;
-        justify-content: space-between;
-      }
-      .hud span {
-        display: block;
-        font-size: 0.68rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--bb-muted);
-        font-weight: 650;
-      }
-      .hud strong {
-        font-family: var(--bb-font-display);
-        font-size: 1.35rem;
-      }
-      .grid {
+      .board {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 0.65rem;
@@ -68,17 +45,21 @@ interface Card {
         border: 1px solid var(--bb-line);
         border-radius: 14px;
         background: var(--bb-panel);
-        font-size: 1.4rem;
+        color: var(--bb-navy);
+        font-size: clamp(1.1rem, 4vw, 1.5rem);
+        font-weight: 700;
         cursor: pointer;
       }
       .card.on {
-        background: var(--bb-ink);
-        color: var(--bb-bg);
+        background: var(--bb-navy);
+        color: var(--bb-white);
+        border-color: var(--bb-navy);
       }
-      p {
-        margin: 0;
-        color: var(--bb-muted);
-        font-weight: 500;
+      @media (max-width: 520px) {
+        .board {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 0.45rem;
+        }
       }
     `,
   ],
@@ -101,10 +82,9 @@ export class MemoryGridToy {
 
   newGame(): void {
     const values = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-    const deck = [...values, ...values]
+    this.cards = [...values, ...values]
       .map((value) => ({ id: this.nextId++, value, flipped: false, matched: false }))
       .sort(() => Math.random() - 0.5);
-    this.cards = deck;
     this.moves = 0;
     this.open = [];
     this.lock = false;
@@ -122,7 +102,7 @@ export class MemoryGridToy {
       a.matched = true;
       b.matched = true;
       this.open = [];
-      this.status = this.matchedPairs === 8 ? `Clean sweep in ${this.moves} moves.` : 'Match.';
+      this.status = this.matchedPairs === 8 ? `Done in ${this.moves} moves.` : 'Match.';
       return;
     }
     this.lock = true;

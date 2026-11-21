@@ -4,14 +4,14 @@ import { Component } from '@angular/core';
   selector: 'app-coin-flip-toy',
   standalone: true,
   template: `
-    <div class="stage">
+    <div class="toy-shell center">
       <button type="button" class="coin" [class.spin]="spinning" (click)="flip()" aria-label="Flip coin">
         {{ face }}
       </button>
-      <div class="stats">
-        <div><span>Heads</span><strong>{{ heads }}</strong></div>
-        <div><span>Tails</span><strong>{{ tails }}</strong></div>
-        <div><span>Total</span><strong>{{ heads + tails }}</strong></div>
+      <div class="toy-hud stats">
+        <div class="toy-stat"><span>Heads</span><strong>{{ heads }}</strong></div>
+        <div class="toy-stat"><span>Tails</span><strong>{{ tails }}</strong></div>
+        <div class="toy-stat"><span>Total</span><strong>{{ heads + tails }}</strong></div>
       </div>
       <div class="history">
         @for (item of history; track $index) {
@@ -23,19 +23,17 @@ import { Component } from '@angular/core';
   `,
   styles: [
     `
-      .stage {
-        display: grid;
-        gap: 1rem;
+      .center {
         justify-items: center;
         text-align: center;
       }
       .coin {
-        width: 160px;
-        height: 160px;
+        width: min(160px, 42vw);
+        height: min(160px, 42vw);
         border-radius: 50%;
-        border: 1px solid var(--bb-ink);
-        background: radial-gradient(circle at 30% 30%, #fff, #d8d0c0 55%, #141414 100%);
-        color: var(--bb-bg);
+        border: 1px solid var(--bb-navy);
+        background: radial-gradient(circle at 30% 30%, #fff, #d7deea 55%, #0b1f3a 100%);
+        color: var(--bb-white);
         font-family: var(--bb-font-display);
         font-size: 1.8rem;
         font-weight: 700;
@@ -45,30 +43,14 @@ import { Component } from '@angular/core';
         animation: flip 500ms ease;
       }
       @keyframes flip {
-        from {
-          transform: rotateY(0);
-        }
         to {
           transform: rotateY(720deg);
         }
       }
       .stats {
+        width: min(360px, 100%);
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.75rem;
-        width: min(360px, 100%);
-      }
-      .stats span {
-        display: block;
-        font-size: 0.68rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--bb-muted);
-        font-weight: 650;
-      }
-      .stats strong {
-        font-family: var(--bb-font-display);
-        font-size: 1.5rem;
       }
       .history {
         display: flex;
@@ -79,7 +61,9 @@ import { Component } from '@angular/core';
       .history span {
         padding: 0.3rem 0.55rem;
         border: 1px solid var(--bb-line);
+        border-radius: 999px;
         font-size: 0.8rem;
+        color: var(--bb-navy);
       }
     `,
   ],

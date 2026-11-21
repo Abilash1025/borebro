@@ -39,10 +39,11 @@ import { FUN_FACTS } from '../../data/facts';
       }
       .card {
         position: relative;
-        min-height: 240px;
+        min-height: min(42vh, 240px);
         transform-style: preserve-3d;
         transition: transform 480ms var(--bb-ease);
         cursor: pointer;
+        touch-action: manipulation;
       }
       .card.flip {
         transform: rotateY(180deg);
@@ -81,7 +82,20 @@ import { FUN_FACTS } from '../../data/facts';
       }
       .actions {
         display: flex;
+        flex-wrap: wrap;
         gap: 0.55rem;
+      }
+      @media (max-width: 640px) {
+        .card {
+          min-height: 200px;
+        }
+        .face {
+          padding: 1.1rem;
+        }
+        .actions .bb-btn {
+          flex: 1;
+          text-align: center;
+        }
       }
       .saved {
         display: grid;

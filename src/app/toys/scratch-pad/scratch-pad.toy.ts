@@ -6,10 +6,13 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [FormsModule],
   template: `
-    <div class="stage">
-      <div class="toolbar">
-        <strong>{{ words }} words · {{ chars }} chars</strong>
-        <div>
+    <div class="toy-shell">
+      <div class="toy-hud">
+        <div class="toy-stat">
+          <span>Scratch pad</span>
+          <strong>{{ words }} words</strong>
+        </div>
+        <div class="toy-actions">
           <button type="button" class="bb-btn bb-btn--ghost" (click)="copy()">Copy</button>
           <button type="button" class="bb-btn bb-btn--ghost" (click)="clear()">Clear</button>
         </div>
@@ -17,49 +20,30 @@ import { FormsModule } from '@angular/forms';
       <textarea
         [(ngModel)]="text"
         (ngModelChange)="save()"
-        placeholder="Dump thoughts, meeting scraps, grocery chaos…"
+        placeholder="Meeting scraps, reminders, messy thoughts…"
       ></textarea>
-      <p>{{ status }}</p>
+      <p class="toy-hint">{{ status }} · {{ chars }} characters</p>
     </div>
   `,
   styles: [
     `
-      .stage {
-        display: grid;
-        gap: 0.75rem;
-      }
-      .toolbar {
-        display: flex;
-        justify-content: space-between;
-        gap: 0.75rem;
-        flex-wrap: wrap;
-        align-items: center;
-      }
-      .toolbar div {
-        display: flex;
-        gap: 0.45rem;
-      }
       textarea {
-        min-height: 320px;
+        min-height: min(48vh, 360px);
         width: 100%;
         resize: vertical;
         border: 1px solid var(--bb-line);
         border-radius: var(--bb-radius);
         background: var(--bb-white);
         padding: 1rem 1.1rem;
-        line-height: 1.6;
-      }
-      p {
-        margin: 0;
-        color: var(--bb-muted);
-        font-size: 0.88rem;
+        line-height: 1.65;
+        color: var(--bb-ink);
       }
     `,
   ],
 })
 export class ScratchPadToy {
   text = localStorage.getItem('bb-scratch-pad') ?? '';
-  status = 'Auto-saves in this browser.';
+  status = 'Auto-saves in this browser';
 
   get words(): number {
     return this.text.trim() ? this.text.trim().split(/\s+/).length : 0;
@@ -71,21 +55,21 @@ export class ScratchPadToy {
 
   save(): void {
     localStorage.setItem('bb-scratch-pad', this.text);
-    this.status = 'Saved locally.';
+    this.status = 'Saved locally';
   }
 
   async copy(): Promise<void> {
     try {
       await navigator.clipboard.writeText(this.text);
-      this.status = 'Copied to clipboard.';
+      this.status = 'Copied';
     } catch {
-      this.status = 'Copy failed — select and copy manually.';
+      this.status = 'Copy blocked — select manually';
     }
   }
 
   clear(): void {
     this.text = '';
     this.save();
-    this.status = 'Pad cleared.';
+    this.status = 'Pad cleared';
   }
 }

@@ -67,15 +67,18 @@ interface Cat {
       }
       .actions {
         display: flex;
+        flex-wrap: wrap;
         gap: 0.45rem;
       }
       .stage {
         position: relative;
-        min-height: 400px;
+        min-height: min(52vh, 400px);
+        height: min(58vh, 460px);
         border: 1px solid var(--bb-line);
         border-radius: var(--bb-radius);
         background: var(--bb-panel);
         overflow: hidden;
+        touch-action: manipulation;
       }
       .cat {
         position: absolute;
@@ -83,14 +86,26 @@ interface Cat {
         background: transparent;
         font-size: 2rem;
         cursor: pointer;
+        min-width: 44px;
+        min-height: 44px;
       }
       p {
         position: absolute;
         left: 0.85rem;
+        right: 0.85rem;
         bottom: 0.75rem;
         margin: 0;
         color: var(--bb-muted);
         font-weight: 550;
+      }
+      @media (max-width: 640px) {
+        .stage {
+          min-height: min(46vh, 300px);
+          height: min(50vh, 340px);
+        }
+        .cat {
+          font-size: 1.75rem;
+        }
       }
     `,
   ],

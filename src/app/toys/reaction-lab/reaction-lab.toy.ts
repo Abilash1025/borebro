@@ -6,73 +6,63 @@ type Phase = 'idle' | 'wait' | 'go' | 'result' | 'early';
   selector: 'app-reaction-lab-toy',
   standalone: true,
   template: `
-    <div class="stage">
+    <div class="toy-shell">
       <button type="button" class="pad" [class.wait]="phase === 'wait'" [class.go]="phase === 'go'" (click)="onPad()">
         <span>{{ label }}</span>
         @if (phase === 'result') {
           <strong>{{ lastMs }} ms</strong>
         }
       </button>
-      <div class="stats">
-        <div><span>Last</span><strong>{{ lastMs ?? '—' }}</strong></div>
-        <div><span>Best</span><strong>{{ bestMs ?? '—' }}</strong></div>
-        <div><span>Avg</span><strong>{{ avgMs ?? '—' }}</strong></div>
+      <div class="toy-hud">
+        <div class="toy-stat"><span>Last</span><strong>{{ lastMs ?? '—' }}</strong></div>
+        <div class="toy-stat"><span>Best</span><strong>{{ bestMs ?? '—' }}</strong></div>
+        <div class="toy-stat"><span>Avg</span><strong>{{ avgMs ?? '—' }}</strong></div>
       </div>
-      <button type="button" class="bb-btn" (click)="arm()" [disabled]="phase === 'wait' || phase === 'go'">Start trial</button>
+      <button type="button" class="bb-btn" (click)="arm()" [disabled]="phase === 'wait' || phase === 'go'">
+        Start trial
+      </button>
     </div>
   `,
   styles: [
     `
-      .stage {
-        display: grid;
-        gap: 0.9rem;
-        justify-items: center;
-      }
       .pad {
-        width: min(420px, 100%);
-        min-height: 220px;
+        width: 100%;
+        min-height: min(42vh, 240px);
         border: 1px solid var(--bb-line);
         border-radius: var(--bb-radius);
         background: var(--bb-panel);
+        color: var(--bb-navy);
         display: grid;
         place-content: center;
-        gap: 0.4rem;
+        gap: 0.35rem;
         cursor: pointer;
       }
       .pad.wait {
-        background: #cfc6b4;
+        background: var(--bb-bg-deep);
       }
       .pad.go {
-        background: #141414;
-        color: #f4f0e6;
+        background: var(--bb-navy);
+        color: var(--bb-white);
       }
       .pad span {
-        font-weight: 650;
+        font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        font-size: 0.85rem;
+        font-size: 0.84rem;
       }
       .pad strong {
         font-family: var(--bb-font-display);
-        font-size: 2.4rem;
+        font-size: clamp(2rem, 8vw, 2.6rem);
       }
-      .stats {
+      .toy-hud {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.75rem;
-        width: min(420px, 100%);
+        gap: 0.65rem;
       }
-      .stats span {
-        display: block;
-        font-size: 0.68rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--bb-muted);
-        font-weight: 650;
-      }
-      .stats strong {
-        font-family: var(--bb-font-display);
-        font-size: 1.4rem;
+      @media (max-width: 520px) {
+        .toy-hud {
+          grid-template-columns: 1fr;
+        }
       }
     `,
   ],
@@ -92,7 +82,7 @@ export class ReactionLabToy {
 
   get label(): string {
     if (this.phase === 'idle') return 'Press start';
-    if (this.phase === 'wait') return 'Wait for black…';
+    if (this.phase === 'wait') return 'Wait for navy…';
     if (this.phase === 'go') return 'Click!';
     if (this.phase === 'early') return 'Too early';
     return 'Result';

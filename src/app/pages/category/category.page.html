@@ -1,17 +1,17 @@
 <section class="section">
   <div class="bb-container">
-    <a class="back" routerLink="/">← All toys</a>
+    <a class="back" routerLink="/">← Home</a>
 
     @if (category; as cat) {
-      <div class="section__head" [style.--accent]="cat.accent">
+      <div class="section__head">
         <p class="eyebrow">Category</p>
         <h1>{{ cat.name }}</h1>
         <p>{{ cat.tagline }}</p>
       </div>
     } @else {
       <div class="section__head">
-        <h1>Unknown vibe</h1>
-        <p>That category wandered off.</p>
+        <h1>Unknown category</h1>
+        <p>That vibe wandered off.</p>
       </div>
     }
 
@@ -21,11 +21,11 @@
       }
     </div>
 
-    <div class="grid">
+    <div class="grid" appProximityField>
       @for (toy of toys; track toy.id; let i = $index) {
         <app-toy-card [toy]="toy" [index]="i" />
       } @empty {
-        <p class="empty">No toys in this category yet.</p>
+        <p class="empty">No items in this category yet.</p>
       }
     </div>
   </div>

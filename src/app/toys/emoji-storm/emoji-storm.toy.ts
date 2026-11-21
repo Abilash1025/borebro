@@ -59,19 +59,28 @@ interface Drop {
       }
       .stage {
         position: relative;
-        min-height: 420px;
+        min-height: min(52vh, 420px);
+        height: min(58vh, 480px);
         border: 1px solid var(--bb-line);
         border-radius: var(--bb-radius);
         background: var(--bb-panel);
         overflow: hidden;
         cursor: pointer;
+        touch-action: manipulation;
       }
       .hint {
         position: absolute;
         margin: 0.85rem;
+        right: 0.85rem;
         z-index: 1;
         color: var(--bb-muted);
         font-weight: 550;
+      }
+      @media (max-width: 640px) {
+        .stage {
+          min-height: min(46vh, 320px);
+          height: min(50vh, 360px);
+        }
       }
       .drop {
         position: absolute;

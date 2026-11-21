@@ -66,12 +66,13 @@ import { FormsModule } from '@angular/forms';
       }
       .radar {
         position: relative;
-        height: 180px;
+        height: min(32vw, 180px);
+        min-height: 140px;
         border: 1px solid var(--bb-line);
         border-radius: 16px;
         background:
-          linear-gradient(to right, transparent 49.5%, rgba(20, 20, 20, 0.15) 49.5%, rgba(20, 20, 20, 0.15) 50.5%, transparent 50.5%),
-          linear-gradient(to top, transparent 49.5%, rgba(20, 20, 20, 0.15) 49.5%, rgba(20, 20, 20, 0.15) 50.5%, transparent 50.5%),
+          linear-gradient(to right, transparent 49.5%, rgba(11, 31, 58, 0.15) 49.5%, rgba(11, 31, 58, 0.15) 50.5%, transparent 50.5%),
+          linear-gradient(to top, transparent 49.5%, rgba(11, 31, 58, 0.15) 49.5%, rgba(11, 31, 58, 0.15) 50.5%, transparent 50.5%),
           var(--bb-white);
       }
       .radar__point {
@@ -79,9 +80,17 @@ import { FormsModule } from '@angular/forms';
         width: 16px;
         height: 16px;
         border-radius: 50%;
-        background: var(--bb-ink);
+        background: var(--bb-navy);
         transform: translate(-50%, 50%);
-        box-shadow: 0 0 0 6px rgba(20, 20, 20, 0.08);
+        box-shadow: 0 0 0 6px rgba(11, 31, 58, 0.08);
+      }
+      @media (max-width: 640px) {
+        .stage {
+          padding: 1rem;
+        }
+        .radar {
+          height: 150px;
+        }
       }
       .report {
         border-top: 1px solid var(--bb-line);

@@ -35,22 +35,23 @@ interface Trail {
     `
       .stage {
         position: relative;
-        min-height: 420px;
+        min-height: min(52vh, 420px);
+        height: min(58vh, 480px);
         border: 1px solid var(--bb-line);
         border-radius: var(--bb-radius);
         background:
-          radial-gradient(circle at 50% 45%, rgba(20, 20, 20, 0.05), transparent 42%),
+          radial-gradient(circle at 50% 45%, rgba(11, 31, 58, 0.06), transparent 42%),
           var(--bb-panel);
         overflow: hidden;
         touch-action: none;
       }
       .orb {
         position: absolute;
-        width: 108px;
-        height: 108px;
+        width: min(108px, 28vw);
+        height: min(108px, 28vw);
         border-radius: 50%;
-        background: radial-gradient(circle at 30% 28%, #fff, #cfc6b4 46%, #141414 78%);
-        box-shadow: 0 18px 40px rgba(20, 20, 20, 0.2);
+        background: radial-gradient(circle at 30% 28%, #fff, #cfc6b4 46%, var(--bb-navy) 78%);
+        box-shadow: 0 18px 40px rgba(11, 31, 58, 0.2);
         left: 0;
         top: 0;
         will-change: transform;
@@ -67,10 +68,17 @@ interface Trail {
       p {
         position: absolute;
         left: 0.9rem;
+        right: 0.9rem;
         bottom: 0.8rem;
         margin: 0;
         font-weight: 550;
         color: var(--bb-muted);
+      }
+      @media (max-width: 640px) {
+        .stage {
+          min-height: min(46vh, 320px);
+          height: min(50vh, 360px);
+        }
       }
     `,
   ],

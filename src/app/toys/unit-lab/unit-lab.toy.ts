@@ -8,11 +8,11 @@ type Kind = 'length' | 'weight' | 'temp';
   standalone: true,
   imports: [FormsModule],
   template: `
-    <div class="stage">
+    <div class="toy-shell">
       <div class="tabs">
-        <button type="button" class="tab" [class.on]="kind === 'length'" (click)="setKind('length')">Length</button>
-        <button type="button" class="tab" [class.on]="kind === 'weight'" (click)="setKind('weight')">Weight</button>
-        <button type="button" class="tab" [class.on]="kind === 'temp'" (click)="setKind('temp')">Temp</button>
+        <button type="button" class="bb-chip" [class.bb-chip--active]="kind === 'length'" (click)="setKind('length')">Length</button>
+        <button type="button" class="bb-chip" [class.bb-chip--active]="kind === 'weight'" (click)="setKind('weight')">Weight</button>
+        <button type="button" class="bb-chip" [class.bb-chip--active]="kind === 'temp'" (click)="setKind('temp')">Temp</button>
       </div>
 
       <label>
@@ -47,36 +47,16 @@ type Kind = 'length' | 'weight' | 'temp';
   `,
   styles: [
     `
-      .stage {
-        border: 1px solid var(--bb-line);
-        border-radius: var(--bb-radius);
-        background: var(--bb-panel);
-        padding: 1.2rem;
-        display: grid;
-        gap: 0.9rem;
-      }
       .tabs {
         display: flex;
-        gap: 0.4rem;
         flex-wrap: wrap;
-      }
-      .tab {
-        border: 1px solid var(--bb-line);
-        background: var(--bb-white);
-        border-radius: 999px;
-        padding: 0.45rem 0.85rem;
-        cursor: pointer;
-        font-weight: 550;
-      }
-      .tab.on {
-        background: var(--bb-ink);
-        color: var(--bb-bg);
-        border-color: var(--bb-ink);
+        gap: 0.4rem;
       }
       label {
         display: grid;
         gap: 0.35rem;
-        font-weight: 550;
+        font-weight: 650;
+        color: var(--bb-navy);
       }
       input,
       select {
@@ -84,6 +64,7 @@ type Kind = 'length' | 'weight' | 'temp';
         border-radius: 12px;
         padding: 0.75rem 0.85rem;
         background: var(--bb-white);
+        color: var(--bb-ink);
       }
       .row {
         display: grid;
@@ -95,16 +76,17 @@ type Kind = 'length' | 'weight' | 'temp';
         padding-top: 0.85rem;
       }
       .eyebrow {
-        margin: 0 0 0.3rem;
+        margin: 0 0 0.25rem;
         font-size: 0.7rem;
         letter-spacing: 0.12em;
         text-transform: uppercase;
         color: var(--bb-muted);
-        font-weight: 650;
+        font-weight: 700;
       }
       h2 {
         margin: 0;
-        font-size: 2rem;
+        font-size: clamp(1.7rem, 5vw, 2.1rem);
+        color: var(--bb-navy);
       }
       @media (max-width: 640px) {
         .row {

@@ -1,60 +1,148 @@
 <section class="hero">
   <div class="bb-container hero__inner">
     <div class="hero__copy">
-      <div class="hero__badge-row">
-        <app-bb-logo [size]="48" />
-        <span class="hero__badge">Tools + games · updated</span>
+      <p class="hero__kicker">{{ greeting }} · your quiet break desk</p>
+      <div class="hero__title-row">
+        <app-bb-logo [size]="64" />
+        <h1>BoreBro</h1>
       </div>
-
-      <h1 class="hero__brand">BoreBro</h1>
       <p class="hero__support">
-        Usable desk tools and quick games when your brain needs a reset — not another dusty homepage.
+        Real desk tools and proper short games in one cream panel. Open something useful, play for a minute, get back to it.
       </p>
 
-      <div class="hero__cta">
-        <button type="button" class="bb-btn" (click)="surprise.go()">Surprise me</button>
-        <a class="bb-btn bb-btn--ghost" href="#useful">Open useful tools</a>
+      <div class="hero__search-wrap">
+        <span class="hero__search-icon" aria-hidden="true">⌕</span>
+        <input
+          class="bb-search"
+          type="search"
+          [(ngModel)]="query"
+          placeholder="Search 2048, Focus Timer, Minesweeper…"
+          aria-label="Search tools and games"
+        />
       </div>
 
-      <div class="hero__quick">
-        @for (tool of usefulTools; track tool.id) {
-          <a [routerLink]="['/play', tool.id]">{{ tool.name }}</a>
-        }
+      <div class="hero__cta">
+        <a class="bb-btn bb-btn--lg" [routerLink]="['/play', dailyGame.id]">Play today’s game</a>
+        <button type="button" class="bb-btn bb-btn--ghost bb-btn--lg" (click)="surprise.go()">Surprise me</button>
+        <a class="bb-btn bb-btn--ghost bb-btn--lg" href="#useful">Tools</a>
       </div>
     </div>
 
-    <aside class="hero__panel">
-      <div class="hero__panel-top">
-        <div>
-          <p class="eyebrow">Live desk</p>
-          <h2>{{ clock }}</h2>
-        </div>
-        <app-bb-logo [size]="72" />
+    <aside class="hero__rail">
+      <div class="rail-card">
+        <p class="eyebrow">Local time</p>
+        <strong class="clock">{{ clock }}</strong>
       </div>
-
-      <div class="hero__stats">
-        <div><span>Tools</span><strong>{{ usefulTools.length }}</strong></div>
-        <div><span>Games</span><strong>{{ gameCount }}</strong></div>
-        <div><span>Total</span><strong>{{ toys.length }}</strong></div>
-      </div>
-
-      <a class="hero__feature" [routerLink]="['/play', featuredPick.id]">
-        <span>Start with</span>
-        <strong>{{ featuredPick.name }}</strong>
-        <em>{{ featuredPick.tagline }}</em>
+      <a class="rail-card rail-card--feature" [routerLink]="['/play', dailyGame.id]">
+        <p class="eyebrow">Game of the day</p>
+        <strong>{{ dailyGame.name }}</strong>
+        <span>{{ dailyGame.tagline }}</span>
+        @if (dailyBest; as best) {
+          <em>Your best · {{ best }}</em>
+        } @else {
+          <em>~{{ dailyGame.minutes }} min · fresh board waiting</em>
+        }
       </a>
+      <div class="rail-card rail-card--stats">
+        <div><span>Tools</span><b>{{ usefulTools.length }}</b></div>
+        <div><span>Games</span><b>{{ games.length }}</b></div>
+        <div><span>Chill</span><b>{{ chill.length }}</b></div>
+      </div>
     </aside>
   </div>
 </section>
 
-<section class="section useful" id="useful">
-  <div class="bb-container">
-    <div class="section__head">
-      <p class="eyebrow">Usable</p>
-      <h2>Real tools</h2>
-      <p>Timer, notes, picker, passwords, converters — things you can actually use today.</p>
+@if (recentToys.length || favoriteToys.length) {
+  <section class="section section--tight" id="yours">
+    <div class="bb-container">
+      @if (recentToys.length) {
+        <div class="shelf">
+          <div class="section__head section__head--row">
+            <div>
+              <p class="eyebrow">Pick up where you left</p>
+              <h2>Continue</h2>
+            </div>
+            <button type="button" class="bb-btn bb-btn--ghost" (click)="progress.clearRecents()">Clear</button>
+          </div>
+          <div class="rail-grid" appProximityField>
+            @for (toy of recentToys; track toy.id; let i = $index) {
+              <app-toy-card [toy]="toy" [index]="i" [compact]="true" />
+            }
+          </div>
+        </div>
+      }
+
+      @if (favoriteToys.length) {
+        <div class="shelf">
+          <div class="section__head">
+            <p class="eyebrow">Saved</p>
+            <h2>Favorites</h2>
+          </div>
+          <div class="rail-grid" appProximityField>
+            @for (toy of favoriteToys; track toy.id; let i = $index) {
+              <app-toy-card [toy]="toy" [index]="i" [compact]="true" />
+            }
+          </div>
+        </div>
+      }
     </div>
-    <div class="grid">
+  </section>
+}
+
+<section class="strip">
+  <div class="bb-container strip__grid">
+    <article>
+      <b>01</b>
+      <div>
+        <h3>Desk tools</h3>
+        <p>Timer, notes, passwords, converters — built to use, not demo.</p>
+      </div>
+    </article>
+    <article>
+      <b>02</b>
+      <div>
+        <h3>Real games</h3>
+        <p>2048, Daily Word, Minesweeper, Snake, Sudoku, and more.</p>
+      </div>
+    </article>
+    <article>
+      <b>03</b>
+      <div>
+        <h3>Stays private</h3>
+        <p>Scores, notes, and favorites live only on this device.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+@if (newGames.length) {
+  <section class="section" id="new">
+    <div class="bb-container">
+      <div class="section__head">
+        <p class="eyebrow">Fresh on the desk</p>
+        <h2>New games</h2>
+        <p>Proper short sessions with scores, levels, and mobile-friendly controls.</p>
+      </div>
+      <div class="grid" appProximityField>
+        @for (toy of newGames; track toy.id; let i = $index) {
+          <app-toy-card [toy]="toy" [index]="i" />
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<section class="section" id="useful">
+  <div class="bb-container">
+    <div class="section__head section__head--row">
+      <div>
+        <p class="eyebrow">Workspace</p>
+        <h2>Useful tools</h2>
+        <p>Practical utilities with clear controls and layouts that work on a phone.</p>
+      </div>
+      <button type="button" class="bb-btn bb-btn--ghost" (click)="setFilter('tool')">View all tools</button>
+    </div>
+    <div class="grid" appProximityField>
       @for (toy of usefulTools; track toy.id; let i = $index) {
         <app-toy-card [toy]="toy" [index]="i" />
       }
@@ -62,47 +150,70 @@
   </div>
 </section>
 
-<section class="section categories" id="browse">
-  <div class="bb-container">
-    <div class="section__head">
-      <p class="eyebrow">Index</p>
-      <h2>Pick a vibe</h2>
-      <p>Filter by games, toys, or useful tools.</p>
-    </div>
-    <div class="pill-row">
-      <a class="all-pill" routerLink="/">All</a>
-      @for (category of categories; track category.slug) {
-        <app-category-pill [category]="category" />
-      }
-    </div>
-  </div>
-</section>
-
-<section class="section browse">
+<section class="section" id="games">
   <div class="bb-container">
     <div class="section__head section__head--row">
       <div>
-        <p class="eyebrow">Catalog</p>
-        <h2>Everything</h2>
+        <p class="eyebrow">Quick play</p>
+        <h2>Games</h2>
+        <p>Puzzles and arcade classics — swipe, tap, or use the keyboard.</p>
       </div>
-      <p class="section__note">{{ toys.length }} items · tools, games, and weird little machines.</p>
+      <button type="button" class="bb-btn bb-btn--ghost" (click)="setFilter('game')">View all games</button>
     </div>
-    <div class="grid">
-      @for (toy of toys; track toy.id; let i = $index) {
+    <div class="grid" appProximityField>
+      @for (toy of games; track toy.id; let i = $index) {
         <app-toy-card [toy]="toy" [index]="i" />
       }
     </div>
   </div>
 </section>
 
-<section class="section featured">
+<section class="section" id="browse">
   <div class="bb-container">
     <div class="section__head">
-      <p class="eyebrow">Selected</p>
-      <h2>Arcade picks</h2>
-      <p>Fast starts when deciding is the hard part.</p>
+      <p class="eyebrow">Catalog</p>
+      <h2>Browse everything</h2>
+      <p>{{ filteredToys.length }} items · filter by type, category, or search above.</p>
     </div>
-    <div class="grid grid--featured">
+
+    <div class="filters">
+      <button type="button" class="bb-chip" [class.bb-chip--active]="filter === 'all'" (click)="setFilter('all')">All</button>
+      <button type="button" class="bb-chip" [class.bb-chip--active]="filter === 'tool'" (click)="setFilter('tool')">Tools</button>
+      <button type="button" class="bb-chip" [class.bb-chip--active]="filter === 'game'" (click)="setFilter('game')">Games</button>
+      <button type="button" class="bb-chip" [class.bb-chip--active]="filter === 'chill'" (click)="setFilter('chill')">Chill</button>
+      @if (query || filter !== 'all') {
+        <button type="button" class="bb-chip" (click)="clearSearch()">Clear</button>
+      }
+    </div>
+
+    <div class="pill-row">
+      @for (category of categories; track category.slug) {
+        <app-category-pill [category]="category" />
+      }
+    </div>
+
+    <div class="grid" appProximityField>
+      @for (toy of filteredToys; track toy.id; let i = $index) {
+        <app-toy-card [toy]="toy" [index]="i" />
+      } @empty {
+        <div class="empty">
+          <h3>No matches</h3>
+          <p>{{ emptyMessage }}</p>
+          <button type="button" class="bb-btn" (click)="clearSearch()">Reset filters</button>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section section--end">
+  <div class="bb-container">
+    <div class="section__head">
+      <p class="eyebrow">Suggested</p>
+      <h2>Good first opens</h2>
+      <p>A balanced mix if you’re not sure where to start.</p>
+    </div>
+    <div class="grid" appProximityField>
       @for (toy of featured; track toy.id; let i = $index) {
         <app-toy-card [toy]="toy" [index]="i" />
       }

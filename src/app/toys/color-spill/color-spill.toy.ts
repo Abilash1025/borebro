@@ -48,12 +48,20 @@ interface Blob {
       }
       .stage {
         position: relative;
-        min-height: 420px;
+        min-height: min(52vh, 420px);
+        height: min(58vh, 480px);
         border: 1px solid var(--bb-line);
         border-radius: var(--bb-radius);
         background: var(--bb-white);
         overflow: hidden;
         cursor: crosshair;
+        touch-action: manipulation;
+      }
+      @media (max-width: 640px) {
+        .stage {
+          min-height: min(46vh, 320px);
+          height: min(50vh, 360px);
+        }
       }
       .blob {
         position: absolute;

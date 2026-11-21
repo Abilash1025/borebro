@@ -78,7 +78,8 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
         border: 1px solid var(--bb-line);
         border-radius: var(--bb-radius-sm);
         background: var(--bb-ink);
-        max-width: 460px;
+        max-width: min(460px, 100%);
+        width: 100%;
       }
       .cell {
         aspect-ratio: 1;

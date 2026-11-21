@@ -18,17 +18,17 @@ import { FUN_FACTS } from '../../data/facts';
       .ticker {
         overflow: hidden;
         border-bottom: 1px solid var(--bb-line);
-        background: var(--bb-bg-deep);
+        background: linear-gradient(90deg, var(--bb-accent-soft), #fff8f1 40%, #eef3f0);
         padding-block: 0.55rem;
       }
 
       .ticker__track {
         display: flex;
         width: max-content;
-        gap: 2.5rem;
+        gap: 2.2rem;
         animation: bb-marquee 55s linear infinite;
         white-space: nowrap;
-        font-weight: 500;
+        font-weight: 600;
         font-size: 0.86rem;
         color: var(--bb-muted);
       }
@@ -38,10 +38,9 @@ import { FUN_FACTS } from '../../data/facts';
       }
 
       .ticker__item::before {
-        content: '·';
-        margin-right: 2.5rem;
-        color: var(--bb-ink);
-        opacity: 0.35;
+        content: '•';
+        margin-right: 2.2rem;
+        color: var(--bb-accent);
       }
     `,
   ],

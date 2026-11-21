@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [FormsModule],
   template: `
-    <div class="stage">
+    <div class="toy-shell">
       <label>
         Length {{ length }}
         <input type="range" min="8" max="64" [(ngModel)]="length" (ngModelChange)="forge()" />
@@ -20,31 +20,28 @@ import { FormsModule } from '@angular/forms';
         <code>{{ password }}</code>
         <button type="button" class="bb-btn" (click)="copy()">Copy</button>
       </div>
-      <div class="actions">
+      <div class="toy-actions">
         <button type="button" class="bb-btn bb-btn--ghost" (click)="forge()">Generate</button>
-        <span>{{ status }}</span>
+        <span class="toy-hint">{{ status }}</span>
       </div>
     </div>
   `,
   styles: [
     `
-      .stage {
-        border: 1px solid var(--bb-line);
-        border-radius: var(--bb-radius);
-        background: var(--bb-panel);
-        padding: 1.2rem;
-        display: grid;
-        gap: 0.9rem;
-      }
       label {
         display: grid;
-        gap: 0.4rem;
-        font-weight: 550;
+        gap: 0.35rem;
+        font-weight: 650;
+        color: var(--bb-navy);
+      }
+      input[type='range'] {
+        width: 100%;
+        accent-color: var(--bb-navy);
       }
       .toggles {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.85rem;
+        gap: 0.75rem;
       }
       .toggles label {
         display: inline-flex;
@@ -63,15 +60,10 @@ import { FormsModule } from '@angular/forms';
         border-radius: 14px;
       }
       code {
-        flex: 1;
-        font-size: 1.05rem;
+        flex: 1 1 180px;
+        font-size: 1rem;
         word-break: break-all;
-      }
-      .actions {
-        display: flex;
-        gap: 0.75rem;
-        align-items: center;
-        color: var(--bb-muted);
+        color: var(--bb-navy);
       }
     `,
   ],
@@ -89,14 +81,10 @@ export class PasswordForgeToy {
   }
 
   forge(): void {
-    const lower = 'abcdefghijklmnopqrstuvwxyz';
-    const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    const numbers = '0123456789';
-    const symbols = '!@#$%^&*_-+=?';
-    let pool = lower;
-    if (this.upper) pool += upper;
-    if (this.numbers) pool += numbers;
-    if (this.symbols) pool += symbols;
+    let pool = 'abcdefghijklmnopqrstuvwxyz';
+    if (this.upper) pool += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    if (this.numbers) pool += '0123456789';
+    if (this.symbols) pool += '!@#$%^&*_-+=?';
     const bytes = new Uint32Array(this.length);
     crypto.getRandomValues(bytes);
     this.password = Array.from(bytes, (n) => pool[n % pool.length]).join('');

@@ -4,58 +4,52 @@ import { Component, OnDestroy } from '@angular/core';
   selector: 'app-focus-timer-toy',
   standalone: true,
   template: `
-    <div class="stage">
-      <p class="eyebrow">{{ mode === 'focus' ? 'Focus sprint' : 'Break' }}</p>
-      <p class="clock">{{ display }}</p>
-      <div class="presets">
+    <div class="toy-shell">
+      <div class="toy-hud">
+        <div class="toy-stat">
+          <span>{{ mode === 'focus' ? 'Focus sprint' : 'Break' }}</span>
+          <strong>{{ display }}</strong>
+        </div>
+        <p class="toy-hint">Rounds done: {{ rounds }}</p>
+      </div>
+
+      <div class="toy-actions">
         <button type="button" class="bb-btn bb-btn--ghost" (click)="setMode('focus', 25)" [disabled]="running">25m focus</button>
         <button type="button" class="bb-btn bb-btn--ghost" (click)="setMode('focus', 50)" [disabled]="running">50m focus</button>
         <button type="button" class="bb-btn bb-btn--ghost" (click)="setMode('break', 5)" [disabled]="running">5m break</button>
       </div>
-      <div class="actions">
-        <button type="button" class="bb-btn" (click)="toggle()">{{ running ? 'Pause' : 'Start' }}</button>
-        <button type="button" class="bb-btn bb-btn--ghost" (click)="reset()">Reset</button>
+
+      <div class="clock-card">
+        <p>{{ mode === 'focus' ? 'Stay with one task.' : 'Step away briefly.' }}</p>
+        <div class="toy-actions">
+          <button type="button" class="bb-btn" (click)="toggle()">{{ running ? 'Pause' : 'Start' }}</button>
+          <button type="button" class="bb-btn bb-btn--ghost" (click)="reset()">Reset</button>
+        </div>
       </div>
-      <p class="meta">Completed focus rounds: {{ rounds }}</p>
     </div>
   `,
   styles: [
     `
-      .stage {
+      .clock-card {
         border: 1px solid var(--bb-line);
         border-radius: var(--bb-radius);
         background: var(--bb-panel);
-        padding: 1.4rem;
+        padding: 1.2rem;
         display: grid;
-        gap: 1rem;
-        justify-items: center;
-        text-align: center;
+        gap: 0.9rem;
       }
-      .eyebrow {
+      .clock-card p {
         margin: 0;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        font-size: 0.72rem;
-        font-weight: 650;
         color: var(--bb-muted);
       }
-      .clock {
-        margin: 0;
-        font-family: var(--bb-font-display);
-        font-size: clamp(3.5rem, 10vw, 5.5rem);
+      .toy-stat strong {
+        font-size: clamp(2.8rem, 10vw, 4.4rem);
         line-height: 1;
       }
-      .presets,
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        justify-content: center;
-      }
-      .meta {
-        margin: 0;
-        color: var(--bb-muted);
-        font-weight: 500;
+      @media (max-width: 640px) {
+        .toy-actions .bb-btn {
+          flex: 1 1 calc(50% - 0.5rem);
+        }
       }
     `,
   ],

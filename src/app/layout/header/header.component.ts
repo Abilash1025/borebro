@@ -11,15 +11,18 @@ import { BbLogoComponent } from '../../shared/logo/bb-logo.component';
     <header class="header">
       <div class="bb-container header__inner">
         <a routerLink="/" class="brand" aria-label="BoreBro home">
-          <app-bb-logo [size]="42" />
+          <app-bb-logo [size]="44" />
           <span class="brand__text">
             <span class="brand__name">BoreBro</span>
-            <span class="brand__gag">the letter B, but bored</span>
+            <span class="brand__gag">tools, games, instant resets</span>
           </span>
         </a>
-        <nav class="header__nav">
-          <a routerLink="/">Browse</a>
-          <button type="button" class="bb-btn" (click)="surprise.go()">Surprise me</button>
+
+        <nav class="header__nav" aria-label="Primary">
+          <a routerLink="/" fragment="useful">Tools</a>
+          <a routerLink="/" fragment="games">Games</a>
+          <a routerLink="/" fragment="browse">Browse</a>
+          <button type="button" class="bb-btn bb-btn--accent" (click)="surprise.go()">Surprise me</button>
         </nav>
       </div>
     </header>
@@ -29,9 +32,9 @@ import { BbLogoComponent } from '../../shared/logo/bb-logo.component';
       .header {
         position: sticky;
         top: 0;
-        z-index: 20;
-        background: rgba(244, 240, 230, 0.9);
-        backdrop-filter: blur(12px);
+        z-index: 30;
+        background: rgba(247, 243, 234, 0.92);
+        backdrop-filter: blur(14px);
         border-bottom: 1px solid var(--bb-line);
       }
 
@@ -47,50 +50,55 @@ import { BbLogoComponent } from '../../shared/logo/bb-logo.component';
         display: inline-flex;
         align-items: center;
         gap: 0.7rem;
+        min-width: 0;
       }
 
       .brand__text {
         display: grid;
-        gap: 0.05rem;
+        gap: 0.08rem;
+        min-width: 0;
       }
 
       .brand__name {
         font-family: var(--bb-font-display);
         font-size: 1.55rem;
         font-weight: 600;
-        letter-spacing: -0.02em;
         line-height: 1;
       }
 
       .brand__gag {
-        font-size: 0.68rem;
-        font-weight: 550;
-        letter-spacing: 0.04em;
+        font-size: 0.72rem;
+        font-weight: 600;
         color: var(--bb-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .header__nav {
         display: flex;
         align-items: center;
-        gap: 0.85rem;
+        gap: 0.35rem;
       }
 
       .header__nav > a {
-        font-weight: 550;
-        font-size: 0.92rem;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
+        font-weight: 650;
+        font-size: 0.9rem;
+        padding: 0.55rem 0.85rem;
+        border-radius: 999px;
       }
 
-      @media (max-width: 640px) {
-        .brand__gag,
-        .header__nav > a {
+      .header__nav > a:hover {
+        background: rgba(26, 23, 20, 0.05);
+      }
+
+      @media (max-width: 820px) {
+        .brand__gag {
           display: none;
         }
 
-        .bb-btn {
-          padding: 0.65rem 1rem;
-          font-size: 0.86rem;
+        .header__nav > a {
+          display: none;
         }
       }
     `,

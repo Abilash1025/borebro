@@ -46,9 +46,15 @@ import { FormsModule } from '@angular/forms';
         display: inline-flex;
         gap: 0.55rem;
         align-items: center;
+        flex: 1 1 180px;
+      }
+      label input {
+        width: min(180px, 100%);
+        accent-color: var(--bb-navy);
       }
       .canvas {
         width: 100%;
+        max-width: 100%;
         height: auto;
         border: 1px solid var(--bb-line);
         border-radius: var(--bb-radius);
@@ -60,6 +66,17 @@ import { FormsModule } from '@angular/forms';
         margin: 0;
         color: var(--bb-muted);
         font-size: 0.88rem;
+      }
+      @media (max-width: 640px) {
+        .toolbar {
+          gap: 0.55rem;
+        }
+        label {
+          width: 100%;
+        }
+        label input {
+          width: 100%;
+        }
       }
     `,
   ],
@@ -82,7 +99,7 @@ export class DrawDoodleToy implements AfterViewInit {
     if (this.ctx) {
       this.ctx.lineCap = 'round';
       this.ctx.lineJoin = 'round';
-      this.ctx.strokeStyle = '#141414';
+      this.ctx.strokeStyle = '#0b1f3a';
     }
   }
 

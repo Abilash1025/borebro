@@ -76,6 +76,18 @@ import { Component } from '@angular/core';
         color: var(--bb-muted);
         font-size: 0.86rem;
         min-height: 1.2em;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 640px) {
+        .stage {
+          padding: 1.1rem;
+        }
+        .reel {
+          min-height: 100px;
+        }
+        .bb-btn {
+          width: 100%;
+        }
       }
     `,
   ],

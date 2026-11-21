@@ -5,11 +5,12 @@ import { map } from 'rxjs';
 import { ToyCatalogService } from '../../core/toy-catalog.service';
 import { CategoryPillComponent } from '../../shared/category-pill/category-pill.component';
 import { ToyCardComponent } from '../../shared/toy-card/toy-card.component';
+import { ProximityFieldDirective } from '../../shared/proximity-field.directive';
 
 @Component({
   selector: 'app-category-page',
   standalone: true,
-  imports: [RouterLink, CategoryPillComponent, ToyCardComponent],
+  imports: [RouterLink, CategoryPillComponent, ToyCardComponent, ProximityFieldDirective],
   templateUrl: './category.page.html',
   styleUrl: './category.page.scss',
 })
