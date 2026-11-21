@@ -1,0 +1,30 @@
+<section class="play">
+  <div class="bb-container">
+    <div class="play__nav">
+      <a routerLink="/">← Back to grid</a>
+      <button type="button" class="bb-btn bb-btn--coral" (click)="surprise.go(id())">Another random</button>
+    </div>
+
+    @if (toy(); as current) {
+      <header class="play__header">
+        <p class="eyebrow">{{ categoryName(current.category) }}</p>
+        <h1>{{ current.name }}</h1>
+        <p>{{ current.tagline }}</p>
+      </header>
+
+      <div class="play__stage">
+        @if (toyComponent(); as component) {
+          <ng-container [ngComponentOutlet]="component" />
+        } @else {
+          <p class="missing">This toy is still warming up.</p>
+        }
+      </div>
+    } @else {
+      <div class="missing-block">
+        <h1>Toy not found</h1>
+        <p>That distraction wandered off.</p>
+        <a class="bb-btn" routerLink="/">Browse toys</a>
+      </div>
+    }
+  </div>
+</section>

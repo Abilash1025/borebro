@@ -1,0 +1,111 @@
+<section class="hero">
+  <div class="bb-container hero__inner">
+    <div class="hero__copy">
+      <div class="hero__badge-row">
+        <app-bb-logo [size]="48" />
+        <span class="hero__badge">Tools + games · updated</span>
+      </div>
+
+      <h1 class="hero__brand">BoreBro</h1>
+      <p class="hero__support">
+        Usable desk tools and quick games when your brain needs a reset — not another dusty homepage.
+      </p>
+
+      <div class="hero__cta">
+        <button type="button" class="bb-btn" (click)="surprise.go()">Surprise me</button>
+        <a class="bb-btn bb-btn--ghost" href="#useful">Open useful tools</a>
+      </div>
+
+      <div class="hero__quick">
+        @for (tool of usefulTools; track tool.id) {
+          <a [routerLink]="['/play', tool.id]">{{ tool.name }}</a>
+        }
+      </div>
+    </div>
+
+    <aside class="hero__panel">
+      <div class="hero__panel-top">
+        <div>
+          <p class="eyebrow">Live desk</p>
+          <h2>{{ clock }}</h2>
+        </div>
+        <app-bb-logo [size]="72" />
+      </div>
+
+      <div class="hero__stats">
+        <div><span>Tools</span><strong>{{ usefulTools.length }}</strong></div>
+        <div><span>Games</span><strong>{{ gameCount }}</strong></div>
+        <div><span>Total</span><strong>{{ toys.length }}</strong></div>
+      </div>
+
+      <a class="hero__feature" [routerLink]="['/play', featuredPick.id]">
+        <span>Start with</span>
+        <strong>{{ featuredPick.name }}</strong>
+        <em>{{ featuredPick.tagline }}</em>
+      </a>
+    </aside>
+  </div>
+</section>
+
+<section class="section useful" id="useful">
+  <div class="bb-container">
+    <div class="section__head">
+      <p class="eyebrow">Usable</p>
+      <h2>Real tools</h2>
+      <p>Timer, notes, picker, passwords, converters — things you can actually use today.</p>
+    </div>
+    <div class="grid">
+      @for (toy of usefulTools; track toy.id; let i = $index) {
+        <app-toy-card [toy]="toy" [index]="i" />
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section categories" id="browse">
+  <div class="bb-container">
+    <div class="section__head">
+      <p class="eyebrow">Index</p>
+      <h2>Pick a vibe</h2>
+      <p>Filter by games, toys, or useful tools.</p>
+    </div>
+    <div class="pill-row">
+      <a class="all-pill" routerLink="/">All</a>
+      @for (category of categories; track category.slug) {
+        <app-category-pill [category]="category" />
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section browse">
+  <div class="bb-container">
+    <div class="section__head section__head--row">
+      <div>
+        <p class="eyebrow">Catalog</p>
+        <h2>Everything</h2>
+      </div>
+      <p class="section__note">{{ toys.length }} items · tools, games, and weird little machines.</p>
+    </div>
+    <div class="grid">
+      @for (toy of toys; track toy.id; let i = $index) {
+        <app-toy-card [toy]="toy" [index]="i" />
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section featured">
+  <div class="bb-container">
+    <div class="section__head">
+      <p class="eyebrow">Selected</p>
+      <h2>Arcade picks</h2>
+      <p>Fast starts when deciding is the hard part.</p>
+    </div>
+    <div class="grid grid--featured">
+      @for (toy of featured; track toy.id; let i = $index) {
+        <app-toy-card [toy]="toy" [index]="i" />
+      }
+    </div>
+  </div>
+</section>

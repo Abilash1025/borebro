@@ -1,0 +1,69 @@
+.section {
+  padding-block: 2.5rem 3rem;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bb-muted);
+}
+
+.section__head {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--bb-line);
+
+  .eyebrow {
+    margin: 0 0 0.4rem;
+    font-weight: 650;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    color: var(--bb-muted);
+  }
+
+  h1 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+  }
+
+  p {
+    margin: 0;
+    color: var(--bb-muted);
+    font-weight: 500;
+  }
+}
+
+.pill-row {
+  display: flex;
+  gap: 0.55rem;
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.35rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  font-weight: 500;
+  color: var(--bb-muted);
+  padding: 1.5rem;
+  background: var(--bb-panel);
+  border: 1px solid var(--bb-line);
+  border-radius: var(--bb-radius);
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

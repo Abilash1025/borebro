@@ -1,0 +1,32 @@
+<section class="section">
+  <div class="bb-container">
+    <a class="back" routerLink="/">← All toys</a>
+
+    @if (category; as cat) {
+      <div class="section__head" [style.--accent]="cat.accent">
+        <p class="eyebrow">Category</p>
+        <h1>{{ cat.name }}</h1>
+        <p>{{ cat.tagline }}</p>
+      </div>
+    } @else {
+      <div class="section__head">
+        <h1>Unknown vibe</h1>
+        <p>That category wandered off.</p>
+      </div>
+    }
+
+    <div class="pill-row">
+      @for (item of catalog.categories; track item.slug) {
+        <app-category-pill [category]="item" />
+      }
+    </div>
+
+    <div class="grid">
+      @for (toy of toys; track toy.id; let i = $index) {
+        <app-toy-card [toy]="toy" [index]="i" />
+      } @empty {
+        <p class="empty">No toys in this category yet.</p>
+      }
+    </div>
+  </div>
+</section>
