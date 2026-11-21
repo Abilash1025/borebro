@@ -4,30 +4,23 @@ import { Component } from '@angular/core';
   selector: 'app-compliment-roulette-toy',
   standalone: true,
   template: `
-    <div class="stage">
+    <div class="toy-shell toy-shell--tool">
       <p class="eyebrow">{{ isRoast ? 'Roast chamber' : 'Compliment vault' }}</p>
-      <div class="reel" [class.spinning]="spinning">
+      <div class="reel toy-panel toy-panel--flat" [class.spinning]="spinning">
         <h2>{{ line }}</h2>
       </div>
-      <div class="meter">
+      <div class="luck">
         <span>Luck</span>
-        <i [style.width.%]="luck"></i>
+        <div class="toy-meter"><i [style.width.%]="luck"></i></div>
       </div>
-      <button type="button" class="bb-btn" (click)="spin()" [disabled]="spinning">Spin the social fate</button>
-      <p class="history">{{ history.join(' · ') }}</p>
+      <div class="toy-actions">
+        <button type="button" class="bb-btn" (click)="spin()" [disabled]="spinning">Spin the social fate</button>
+      </div>
+      <p class="toy-hint history">{{ history.join(' · ') }}</p>
     </div>
   `,
   styles: [
     `
-      .stage {
-        border: 1px solid var(--bb-line);
-        border-radius: var(--bb-radius);
-        background: var(--bb-panel);
-        padding: 1.4rem;
-        display: grid;
-        gap: 1rem;
-        text-align: center;
-      }
       .eyebrow {
         margin: 0;
         letter-spacing: 0.14em;
@@ -35,15 +28,14 @@ import { Component } from '@angular/core';
         font-size: 0.72rem;
         font-weight: 650;
         color: var(--bb-muted);
+        text-align: center;
       }
       .reel {
         min-height: 120px;
         display: grid;
         place-items: center;
-        border: 1px solid var(--bb-line);
-        background: var(--bb-white);
-        border-radius: 16px;
-        padding: 1rem;
+        text-align: center;
+        transition: opacity 160ms var(--bb-ease);
       }
       .reel.spinning h2 {
         filter: blur(2px);
@@ -53,40 +45,30 @@ import { Component } from '@angular/core';
         margin: 0;
         max-width: 22ch;
         font-size: clamp(1.35rem, 3vw, 1.9rem);
+        color: var(--bb-navy);
       }
-      .meter {
+      .luck {
         display: grid;
         gap: 0.35rem;
-        text-align: left;
       }
-      .meter span {
+      .luck span {
         font-size: 0.72rem;
         letter-spacing: 0.1em;
         text-transform: uppercase;
         color: var(--bb-muted);
         font-weight: 650;
       }
-      .meter i {
-        display: block;
-        height: 8px;
-        background: var(--bb-ink);
-      }
       .history {
-        margin: 0;
-        color: var(--bb-muted);
-        font-size: 0.86rem;
         min-height: 1.2em;
         overflow-wrap: anywhere;
+        text-align: center;
       }
       @media (max-width: 640px) {
-        .stage {
-          padding: 1.1rem;
+        .toy-actions .bb-btn {
+          width: 100%;
         }
         .reel {
           min-height: 100px;
-        }
-        .bb-btn {
-          width: 100%;
         }
       }
     `,

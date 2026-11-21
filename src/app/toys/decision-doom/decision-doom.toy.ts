@@ -11,7 +11,7 @@ interface Dilemma {
   selector: 'app-decision-doom-toy',
   standalone: true,
   template: `
-    <div class="stage">
+    <div class="toy-shell toy-shell--tool">
       <div class="top">
         <p class="eyebrow">Round {{ round }}</p>
         <h2>{{ revealing ? 'Consequence unlocked' : 'Pick your doom' }}</h2>
@@ -23,7 +23,7 @@ interface Dilemma {
           <button type="button" class="choice" (click)="choose('right')">{{ dilemma.right }}</button>
         </div>
       } @else {
-        <div class="fate">
+        <div class="fate toy-panel toy-panel--flat">
           <p>{{ fate }}</p>
           <div class="trail">
             @for (item of history; track $index) {
@@ -33,21 +33,15 @@ interface Dilemma {
         </div>
       }
 
-      <button type="button" class="bb-btn" (click)="next()">
-        {{ revealing ? 'Next terrible choice' : 'Skip this doom' }}
-      </button>
+      <div class="toy-actions">
+        <button type="button" class="bb-btn" (click)="next()">
+          {{ revealing ? 'Next terrible choice' : 'Skip this doom' }}
+        </button>
+      </div>
     </div>
   `,
   styles: [
     `
-      .stage {
-        border: 1px solid var(--bb-line);
-        border-radius: var(--bb-radius);
-        background: var(--bb-panel);
-        padding: 1.25rem;
-        display: grid;
-        gap: 1rem;
-      }
       .eyebrow {
         margin: 0 0 0.35rem;
         font-size: 0.7rem;
@@ -59,6 +53,7 @@ interface Dilemma {
       h2 {
         margin: 0;
         font-size: clamp(1.6rem, 3vw, 2.1rem);
+        color: var(--bb-navy);
       }
       .choices {
         display: grid;
@@ -70,27 +65,31 @@ interface Dilemma {
         border: 1px solid var(--bb-line);
         border-radius: 16px;
         background: var(--bb-white);
+        color: var(--bb-navy);
         padding: 1rem;
         font-weight: 650;
         font-size: 1.05rem;
         cursor: pointer;
         transition: background 160ms var(--bb-ease), transform 160ms var(--bb-ease);
+        box-shadow: var(--bb-shadow-soft);
       }
       .choice:hover {
         background: var(--bb-bg-deep);
         transform: translateY(-2px);
       }
+      .choice:focus-visible {
+        outline: none;
+        box-shadow: var(--bb-focus);
+      }
       .fate {
-        padding: 1.1rem;
-        border: 1px solid var(--bb-ink);
-        background: var(--bb-white);
-        border-radius: 16px;
+        border-color: var(--bb-navy);
         animation: bb-pop-in 420ms var(--bb-ease) both;
       }
       .fate p {
         margin: 0 0 0.85rem;
         font-family: var(--bb-font-display);
         font-size: 1.45rem;
+        color: var(--bb-navy);
       }
       .trail {
         display: flex;
@@ -102,11 +101,16 @@ interface Dilemma {
         letter-spacing: 0.04em;
         padding: 0.3rem 0.55rem;
         border: 1px solid var(--bb-line);
+        border-radius: 8px;
         color: var(--bb-muted);
+        background: var(--bb-bg-deep);
       }
       @media (max-width: 640px) {
         .choices {
           grid-template-columns: 1fr;
+        }
+        .toy-actions .bb-btn {
+          width: 100%;
         }
       }
     `,

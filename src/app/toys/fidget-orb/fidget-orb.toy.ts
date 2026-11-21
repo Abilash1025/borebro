@@ -10,25 +10,27 @@ interface Trail {
   selector: 'app-fidget-orb-toy',
   standalone: true,
   template: `
-    <div
-      class="stage"
-      #stage
-      (pointerdown)="down($event)"
-      (pointermove)="move($event)"
-      (pointerup)="up()"
-      (pointerleave)="up()"
-      (pointercancel)="up()"
-    >
-      @for (dot of trail; track dot.id) {
-        <span class="ghost" [style.left.px]="dot.x" [style.top.px]="dot.y"></span>
-      }
+    <div class="toy-shell">
       <div
-        class="orb"
-        [style.transform]="
-          'translate(' + x + 'px,' + y + 'px) rotate(' + rot + 'deg) scale(' + scale + ')'
-        "
-      ></div>
-      <p>Drag with spring physics. Orbit your thoughts away.</p>
+        class="stage"
+        #stage
+        (pointerdown)="down($event)"
+        (pointermove)="move($event)"
+        (pointerup)="up()"
+        (pointerleave)="up()"
+        (pointercancel)="up()"
+      >
+        @for (dot of trail; track dot.id) {
+          <span class="ghost" [style.left.px]="dot.x" [style.top.px]="dot.y"></span>
+        }
+        <div
+          class="orb"
+          [style.transform]="
+            'translate(' + x + 'px,' + y + 'px) rotate(' + rot + 'deg) scale(' + scale + ')'
+          "
+        ></div>
+      </div>
+      <p class="toy-hint">Drag with spring physics. Orbit your thoughts away.</p>
     </div>
   `,
   styles: [
@@ -41,9 +43,10 @@ interface Trail {
         border-radius: var(--bb-radius);
         background:
           radial-gradient(circle at 50% 45%, rgba(11, 31, 58, 0.06), transparent 42%),
-          var(--bb-panel);
+          var(--bb-white);
         overflow: hidden;
         touch-action: none;
+        box-shadow: var(--bb-shadow-soft);
       }
       .orb {
         position: absolute;
@@ -61,18 +64,9 @@ interface Trail {
         width: 14px;
         height: 14px;
         border-radius: 50%;
-        background: rgba(20, 20, 20, 0.18);
+        background: rgba(11, 31, 58, 0.16);
         transform: translate(-50%, -50%);
         pointer-events: none;
-      }
-      p {
-        position: absolute;
-        left: 0.9rem;
-        right: 0.9rem;
-        bottom: 0.8rem;
-        margin: 0;
-        font-weight: 550;
-        color: var(--bb-muted);
       }
       @media (max-width: 640px) {
         .stage {

@@ -30,6 +30,11 @@ export class HomePage implements OnInit, OnDestroy {
   readonly usefulTools = this.catalog.getByKind('tool');
   readonly games = this.catalog.getByKind('game');
   readonly chill = this.catalog.getByKind('chill');
+  readonly wordPlay = this.catalog.getByCategory('words');
+  readonly puzzleGames = this.catalog.getByCategory('puzzles');
+  readonly sortGames = this.catalog.getByCategory('sort');
+  readonly idleGames = this.catalog.getByCategory('idle');
+  readonly arcadeGames = this.catalog.getByCategory('arcade');
   readonly newGames = this.catalog.getNew();
   readonly dailyGame = this.catalog.getDailyGame();
 
@@ -41,6 +46,10 @@ export class HomePage implements OnInit, OnDestroy {
 
   get filteredToys(): Toy[] {
     return this.catalog.search(this.query, this.filter);
+  }
+
+  get isSearching(): boolean {
+    return this.query.trim().length > 0;
   }
 
   get recentToys(): Toy[] {

@@ -11,17 +11,19 @@ interface Pad {
   selector: 'app-sound-pad-toy',
   standalone: true,
   template: `
-    <div class="shell">
-      <div class="hud">
-        <div>
-          <span>Mode</span>
-          <strong>{{ recording ? 'Recording' : playing ? 'Playing loop' : 'Live' }}</strong>
+    <div class="toy-shell toy-shell--tool">
+      <div class="toy-hud">
+        <div class="scores">
+          <div class="toy-stat">
+            <span>Mode</span>
+            <strong>{{ recording ? 'Recording' : playing ? 'Playing loop' : 'Live' }}</strong>
+          </div>
+          <div class="toy-stat">
+            <span>Steps</span>
+            <strong>{{ sequence.length }}</strong>
+          </div>
         </div>
-        <div>
-          <span>Steps</span>
-          <strong>{{ sequence.length }}</strong>
-        </div>
-        <div class="actions">
+        <div class="toy-actions">
           <button type="button" class="bb-btn" (click)="toggleRecord()">{{ recording ? 'Stop rec' : 'Record' }}</button>
           <button type="button" class="bb-btn bb-btn--ghost" (click)="togglePlay()" [disabled]="!sequence.length">
             {{ playing ? 'Stop loop' : 'Play loop' }}
@@ -43,54 +45,37 @@ interface Pad {
           </button>
         }
       </div>
-      <p class="hint">Build a tiny cream-and-ink beat. Record taps, then loop them.</p>
+      <p class="toy-hint">Build a tiny cream-and-ink beat. Record taps, then loop them.</p>
     </div>
   `,
   styles: [
     `
-      .shell {
-        display: grid;
-        gap: 0.9rem;
-      }
-      .hud {
+      .scores {
         display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-        justify-content: space-between;
-        align-items: end;
-      }
-      .hud span {
-        display: block;
-        font-size: 0.68rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--bb-muted);
-        font-weight: 650;
-      }
-      .hud strong {
-        font-family: var(--bb-font-display);
-        font-size: 1.35rem;
-      }
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.45rem;
+        gap: 1.1rem;
       }
       .grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 0.75rem;
+        padding: 0.85rem;
+        border-radius: 20px;
+        background: var(--bb-bg-deep);
+        border: 1px solid var(--bb-line);
+        box-shadow: var(--bb-shadow-soft);
       }
       .pad {
         aspect-ratio: 1.15;
         border: 1px solid var(--bb-line);
         border-radius: 18px;
-        background: var(--bb-panel);
+        background: var(--bb-white);
+        color: var(--bb-navy);
         display: grid;
         place-content: center;
         gap: 0.25rem;
         cursor: pointer;
-        transition: transform 120ms var(--bb-ease), background 120ms var(--bb-ease);
+        transition: transform 120ms var(--bb-ease), background 120ms var(--bb-ease), color 120ms var(--bb-ease);
+        touch-action: manipulation;
       }
       .pad span {
         font-family: var(--bb-font-display);
@@ -99,24 +84,30 @@ interface Pad {
       .pad small {
         color: var(--bb-muted);
       }
+      .pad:hover {
+        background: var(--bb-navy-soft);
+      }
+      .pad:focus-visible {
+        outline: none;
+        box-shadow: var(--bb-focus);
+      }
       .pad.active,
       .pad:active {
-        background: var(--bb-ink);
-        color: var(--bb-bg);
+        background: var(--bb-navy);
+        color: var(--bb-white);
         transform: scale(0.97);
       }
       .pad.active small,
       .pad:active small {
-        color: rgba(244, 240, 230, 0.7);
-      }
-      .hint {
-        margin: 0;
-        color: var(--bb-muted);
-        font-weight: 500;
+        color: rgba(255, 252, 246, 0.7);
       }
       @media (max-width: 640px) {
         .grid {
           grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .toy-hud {
+          flex-direction: column;
+          align-items: stretch;
         }
       }
     `,

@@ -44,7 +44,7 @@ const LEVELS: Record<Level, { cols: number; rows: number; mines: number; label: 
         </div>
       </div>
 
-      <div class="bar">
+      <div class="toy-actions bar">
         <button
           type="button"
           class="bb-btn"
@@ -118,11 +118,6 @@ const LEVELS: Record<Level, { cols: number; rows: number; mines: number; label: 
         flex-wrap: wrap;
         gap: 0.5rem 1.25rem;
       }
-      .bar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-      }
       .scroller {
         overflow-x: auto;
         padding-bottom: 0.25rem;
@@ -136,7 +131,9 @@ const LEVELS: Record<Level, { cols: number; rows: number; mines: number; label: 
         margin-inline: auto;
         padding: 6px;
         border-radius: 16px;
+        border: 1px solid var(--bb-line);
         background: var(--bb-bg-deep);
+        box-shadow: var(--bb-shadow-soft);
         user-select: none;
         -webkit-user-select: none;
         -webkit-touch-callout: none;
@@ -148,7 +145,7 @@ const LEVELS: Record<Level, { cols: number; rows: number; mines: number; label: 
         border: 0;
         border-radius: 6px;
         background: var(--bb-white);
-        box-shadow: inset 0 -2px 0 rgba(11, 31, 58, 0.12);
+        box-shadow: inset 0 -2px 0 rgba(11, 31, 58, 0.1);
         color: var(--bb-navy);
         font-weight: 700;
         font-size: calc(var(--cell) * 0.46);
@@ -175,13 +172,13 @@ const LEVELS: Record<Level, { cols: number; rows: number; mines: number; label: 
         color: var(--bb-white);
       }
       .cell[data-n='1'] { color: #3d5f8f; }
-      .cell[data-n='2'] { color: #1f4d3a; }
+      .cell[data-n='2'] { color: var(--bb-success); }
       .cell[data-n='3'] { color: #8a2e2e; }
       .cell[data-n='4'] { color: var(--bb-navy); }
       .cell[data-n='5'],
       .cell[data-n='6'],
       .cell[data-n='7'],
-      .cell[data-n='8'] { color: #5b2a5e; }
+      .cell[data-n='8'] { color: var(--bb-ink-soft); }
     `,
   ],
 })

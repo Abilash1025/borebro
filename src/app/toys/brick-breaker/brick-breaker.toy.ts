@@ -88,8 +88,10 @@ interface Brick {
       .board {
         position: relative;
         border-radius: 20px;
+        border: 1px solid var(--bb-line);
         overflow: hidden;
         background: var(--bb-navy);
+        box-shadow: var(--bb-shadow-soft);
         touch-action: none;
         user-select: none;
       }

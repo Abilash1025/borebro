@@ -121,7 +121,9 @@ function readTally(): Tally {
         gap: 8px;
         padding: 8px;
         border-radius: 20px;
+        border: 1px solid var(--bb-line);
         background: var(--bb-bg-deep);
+        box-shadow: var(--bb-shadow-soft);
       }
       .cell {
         aspect-ratio: 1;
@@ -131,8 +133,9 @@ function readTally(): Tally {
         border-radius: 14px;
         background: var(--bb-white);
         cursor: pointer;
-        transition: background 140ms ease;
+        transition: background 140ms var(--bb-ease);
         touch-action: manipulation;
+        box-shadow: inset 0 0 0 1px var(--bb-line);
       }
       .cell:hover:not(:disabled) {
         background: var(--bb-navy-soft);
@@ -141,7 +144,8 @@ function readTally(): Tally {
         cursor: default;
       }
       .cell.win {
-        background: var(--bb-navy);
+        background: var(--bb-success);
+        box-shadow: none;
       }
       svg {
         width: 62%;
@@ -156,7 +160,7 @@ function readTally(): Tally {
         stroke: var(--bb-white);
       }
       circle {
-        stroke: #6a82a4;
+        stroke: var(--bb-ink-soft);
       }
       .cell.win circle {
         stroke: var(--bb-white);

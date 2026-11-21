@@ -6,10 +6,10 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [FormsModule],
   template: `
-    <div class="toy-shell">
+    <div class="toy-shell toy-shell--tool">
       <div class="toy-hud">
         <div class="toy-stat">
-          <span>Scratch pad</span>
+          <span>On this device</span>
           <strong>{{ words }} words</strong>
         </div>
         <div class="toy-actions">
@@ -17,26 +17,53 @@ import { FormsModule } from '@angular/forms';
           <button type="button" class="bb-btn bb-btn--ghost" (click)="clear()">Clear</button>
         </div>
       </div>
-      <textarea
-        [(ngModel)]="text"
-        (ngModelChange)="save()"
-        placeholder="Meeting scraps, reminders, messy thoughts…"
-      ></textarea>
-      <p class="toy-hint">{{ status }} · {{ chars }} characters</p>
+
+      <div class="pad">
+        <textarea
+          [(ngModel)]="text"
+          (ngModelChange)="save()"
+          placeholder="Meeting scraps, reminders, messy thoughts…"
+          aria-label="Scratch pad notes"
+        ></textarea>
+      </div>
+
+      <div class="meta">
+        <p class="toy-hint">{{ status }}</p>
+        <p class="toy-hint">{{ chars }} characters</p>
+      </div>
     </div>
   `,
   styles: [
     `
+      .pad {
+        border: 1px solid var(--bb-line);
+        border-radius: 22px;
+        background:
+          linear-gradient(180deg, transparent 31px, rgba(11, 31, 58, 0.06) 32px) 0 0 / 100% 32px,
+          var(--bb-white);
+        box-shadow: var(--bb-shadow-soft);
+        overflow: hidden;
+      }
       textarea {
-        min-height: min(48vh, 360px);
+        min-height: min(48vh, 380px);
         width: 100%;
         resize: vertical;
-        border: 1px solid var(--bb-line);
-        border-radius: var(--bb-radius);
-        background: var(--bb-white);
-        padding: 1rem 1.1rem;
-        line-height: 1.65;
+        border: 0;
+        background: transparent;
+        padding: 1.1rem 1.2rem;
+        line-height: 32px;
         color: var(--bb-ink);
+        font-family: var(--bb-font-body);
+        box-sizing: border-box;
+      }
+      textarea:focus {
+        outline: none;
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
       }
     `,
   ],

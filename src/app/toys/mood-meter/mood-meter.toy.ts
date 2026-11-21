@@ -6,15 +6,15 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [FormsModule],
   template: `
-    <div class="stage">
+    <div class="toy-shell toy-shell--tool">
       <p class="eyebrow">Dual-axis psych machine</p>
       <h2>{{ title }}</h2>
 
-      <label>
+      <label class="toy-field">
         Energy {{ energy }}
         <input type="range" min="0" max="100" [(ngModel)]="energy" />
       </label>
-      <label>
+      <label class="toy-field">
         Chaos {{ chaos }}
         <input type="range" min="0" max="100" [(ngModel)]="chaos" />
       </label>
@@ -23,9 +23,9 @@ import { FormsModule } from '@angular/forms';
         <div class="radar__point" [style.left.%]="chaos" [style.bottom.%]="energy"></div>
       </div>
 
-      <article class="report">
+      <article class="report toy-panel toy-panel--flat">
         <p class="code">{{ archetype }}</p>
-        <p>{{ verdict }}</p>
+        <p class="verdict">{{ verdict }}</p>
         <ul>
           @for (line of prescriptions; track line) {
             <li>{{ line }}</li>
@@ -36,14 +36,6 @@ import { FormsModule } from '@angular/forms';
   `,
   styles: [
     `
-      .stage {
-        border: 1px solid var(--bb-line);
-        border-radius: var(--bb-radius);
-        background: var(--bb-panel);
-        padding: 1.25rem;
-        display: grid;
-        gap: 0.9rem;
-      }
       .eyebrow {
         margin: 0;
         font-size: 0.7rem;
@@ -54,15 +46,11 @@ import { FormsModule } from '@angular/forms';
       }
       h2 {
         margin: 0;
+        color: var(--bb-navy);
       }
-      label {
-        display: grid;
-        gap: 0.35rem;
-        font-weight: 550;
-      }
-      input {
+      input[type='range'] {
         width: 100%;
-        accent-color: var(--bb-ink);
+        accent-color: var(--bb-navy);
       }
       .radar {
         position: relative;
@@ -74,6 +62,7 @@ import { FormsModule } from '@angular/forms';
           linear-gradient(to right, transparent 49.5%, rgba(11, 31, 58, 0.15) 49.5%, rgba(11, 31, 58, 0.15) 50.5%, transparent 50.5%),
           linear-gradient(to top, transparent 49.5%, rgba(11, 31, 58, 0.15) 49.5%, rgba(11, 31, 58, 0.15) 50.5%, transparent 50.5%),
           var(--bb-white);
+        box-shadow: var(--bb-shadow-soft);
       }
       .radar__point {
         position: absolute;
@@ -84,24 +73,13 @@ import { FormsModule } from '@angular/forms';
         transform: translate(-50%, 50%);
         box-shadow: 0 0 0 6px rgba(11, 31, 58, 0.08);
       }
-      @media (max-width: 640px) {
-        .stage {
-          padding: 1rem;
-        }
-        .radar {
-          height: 150px;
-        }
-      }
-      .report {
-        border-top: 1px solid var(--bb-line);
-        padding-top: 0.85rem;
-      }
       .code {
         margin: 0 0 0.4rem;
         font-family: var(--bb-font-display);
         font-size: 1.5rem;
+        color: var(--bb-navy);
       }
-      .report p {
+      .verdict {
         margin: 0 0 0.55rem;
         color: var(--bb-muted);
       }
@@ -109,6 +87,11 @@ import { FormsModule } from '@angular/forms';
         margin: 0;
         padding-left: 1.1rem;
         color: var(--bb-ink);
+      }
+      @media (max-width: 640px) {
+        .radar {
+          height: 150px;
+        }
       }
     `,
   ],

@@ -95,6 +95,7 @@ const VECTORS: Record<SwipeDirection, Point> = {
         border: 1px solid var(--bb-line);
         overflow: hidden;
         background: var(--bb-panel);
+        box-shadow: var(--bb-shadow-soft);
       }
       canvas {
         display: block;
@@ -103,7 +104,7 @@ const VECTORS: Record<SwipeDirection, Point> = {
       }
       .pad {
         display: grid;
-        grid-template-columns: repeat(3, 64px);
+        grid-template-columns: repeat(3, minmax(52px, 64px));
         grid-template-areas: '. up .' 'left mid right' '. down .';
         gap: 0.4rem;
         justify-content: center;
@@ -111,6 +112,7 @@ const VECTORS: Record<SwipeDirection, Point> = {
       .pad .bb-btn {
         padding: 0;
         height: 54px;
+        min-width: 52px;
         border-radius: 16px;
         border-color: var(--bb-line-strong);
         touch-action: manipulation;

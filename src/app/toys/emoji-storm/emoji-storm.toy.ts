@@ -13,11 +13,15 @@ interface Drop {
   selector: 'app-emoji-storm-toy',
   standalone: true,
   template: `
-    <div class="shell">
-      <div class="hud">
-        <div><span>Storm power</span><strong>{{ power }}</strong></div>
-        <div><span>Active</span><strong>{{ drops.length }}</strong></div>
-        <button type="button" class="bb-btn bb-btn--ghost" (click)="clear()">Clear sky</button>
+    <div class="toy-shell">
+      <div class="toy-hud">
+        <div class="scores">
+          <div class="toy-stat"><span>Storm power</span><strong>{{ power }}</strong></div>
+          <div class="toy-stat"><span>Active</span><strong>{{ drops.length }}</strong></div>
+        </div>
+        <div class="toy-actions">
+          <button type="button" class="bb-btn bb-btn--ghost" (click)="clear()">Clear sky</button>
+        </div>
       </div>
       <div class="stage" (pointerdown)="rain($event)">
         <p class="hint">Tap to seed gravity glyphs</p>
@@ -35,27 +39,9 @@ interface Drop {
   `,
   styles: [
     `
-      .shell {
-        display: grid;
-        gap: 0.75rem;
-      }
-      .hud {
+      .scores {
         display: flex;
-        gap: 1rem;
-        align-items: end;
-        flex-wrap: wrap;
-      }
-      .hud span {
-        display: block;
-        font-size: 0.68rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--bb-muted);
-        font-weight: 650;
-      }
-      .hud strong {
-        font-family: var(--bb-font-display);
-        font-size: 1.35rem;
+        gap: 1.1rem;
       }
       .stage {
         position: relative;

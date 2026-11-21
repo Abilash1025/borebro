@@ -20,12 +20,16 @@ interface Burst {
   selector: 'app-bubble-pop-toy',
   standalone: true,
   template: `
-    <div class="shell">
-      <div class="hud">
-        <div><span>Score</span><strong>{{ score }}</strong></div>
-        <div><span>Combo</span><strong>x{{ combo }}</strong></div>
-        <div><span>Best</span><strong>{{ best }}</strong></div>
-        <button type="button" class="bb-btn bb-btn--ghost" (click)="reset()">Reset</button>
+    <div class="toy-shell">
+      <div class="toy-hud">
+        <div class="scores">
+          <div class="toy-stat"><span>Score</span><strong>{{ score }}</strong></div>
+          <div class="toy-stat"><span>Combo</span><strong>x{{ combo }}</strong></div>
+          <div class="toy-stat"><span>Best</span><strong>{{ best }}</strong></div>
+        </div>
+        <div class="toy-actions">
+          <button type="button" class="bb-btn bb-btn--ghost" (click)="reset()">Reset</button>
+        </div>
       </div>
       <div class="stage" (pointerdown)="spawnAt($event)">
         <p class="hint">Tap empty space to spawn · tap bubbles to chain combos</p>
@@ -49,32 +53,9 @@ interface Burst {
   `,
   styles: [
     `
-      .shell {
-        display: grid;
-        gap: 0.75rem;
-      }
-      .hud {
+      .scores {
         display: flex;
-        flex-wrap: wrap;
-        gap: 0.85rem;
-        align-items: end;
-        font-size: 0.8rem;
-      }
-      .hud div {
-        display: grid;
-        gap: 0.15rem;
-        min-width: 64px;
-      }
-      .hud span {
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--bb-muted);
-        font-weight: 650;
-        font-size: 0.68rem;
-      }
-      .hud strong {
-        font-family: var(--bb-font-display);
-        font-size: 1.4rem;
+        gap: 1.1rem;
       }
       .stage {
         position: relative;
@@ -83,11 +64,12 @@ interface Burst {
         border: 1px solid var(--bb-line);
         border-radius: var(--bb-radius);
         background:
-          radial-gradient(circle at 20% 20%, rgba(20, 20, 20, 0.04), transparent 40%),
-          var(--bb-panel);
+          radial-gradient(circle at 20% 20%, rgba(11, 31, 58, 0.06), transparent 40%),
+          var(--bb-white);
         overflow: hidden;
         cursor: crosshair;
         touch-action: manipulation;
+        box-shadow: var(--bb-shadow-soft);
       }
       .hint {
         position: absolute;
@@ -114,8 +96,8 @@ interface Burst {
         border: 0;
         border-radius: 50%;
         transform: translate(-50%, -50%);
-        background: radial-gradient(circle at 30% 28%, #fff, #d9d2c3 42%, #1a1a1a 70%);
-        box-shadow: 0 10px 24px rgba(20, 20, 20, 0.18);
+        background: radial-gradient(circle at 30% 28%, #fffcf6, #d9e2ef 42%, var(--bb-navy) 78%);
+        box-shadow: 0 10px 24px rgba(11, 31, 58, 0.16);
         cursor: pointer;
       }
       .burst {

@@ -19,11 +19,11 @@ interface Shard {
   selector: 'app-rage-smash-toy',
   standalone: true,
   template: `
-    <div class="shell">
-      <div class="hud">
-        <div><span>Smashed</span><strong>{{ smashed }}</strong></div>
-        <div><span>Combo</span><strong>x{{ combo }}</strong></div>
-        <div><span>Heat</span><strong>{{ heat }}</strong></div>
+    <div class="toy-shell">
+      <div class="toy-hud toy-hud--grid">
+        <div class="toy-stat"><span>Smashed</span><strong>{{ smashed }}</strong></div>
+        <div class="toy-stat"><span>Combo</span><strong>x{{ combo }}</strong></div>
+        <div class="toy-stat"><span>Heat</span><strong>{{ heat }}</strong></div>
       </div>
       <div class="stage" [class.shake]="shaking">
         @for (shape of shapes; track shape.id) {
@@ -49,27 +49,6 @@ interface Shard {
   `,
   styles: [
     `
-      .shell {
-        display: grid;
-        gap: 0.75rem;
-      }
-      .hud {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-      }
-      .hud span {
-        display: block;
-        font-size: 0.68rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--bb-muted);
-        font-weight: 650;
-      }
-      .hud strong {
-        font-family: var(--bb-font-display);
-        font-size: 1.4rem;
-      }
       .stage {
         position: relative;
         min-height: min(52vh, 400px);

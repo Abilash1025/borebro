@@ -97,6 +97,41 @@ export const TOYS: Toy[] = [
     minutes: 2,
     howTo: ['One tile is a slightly different shade.', 'Tap it to score and level up.', 'The difference gets smaller every round.'],
   },
+  {
+    id: 'slide-tiles',
+    name: 'Slide Tiles',
+    tagline: 'Shuffle an 8-tile board back into order.',
+    category: 'puzzles',
+    kind: 'game',
+    minutes: 3,
+    howTo: ['Tap a tile next to the empty space to slide it.', 'Put 1–8 in order, empty in the corner.', 'Beat your fewest-move record.'],
+    score: { label: 'Fewest moves', better: 'low', unit: 'moves' },
+    isNew: true,
+  },
+
+  // Word play
+  {
+    id: 'hangman',
+    name: 'Hangman',
+    tagline: 'Guess the word before the stick figure is done.',
+    category: 'words',
+    kind: 'game',
+    minutes: 2,
+    howTo: ['Tap letters to guess.', 'Six misses and the round ends.', 'Reveal the word and try another.'],
+    score: { label: 'Wins', better: 'high', unit: 'wins' },
+    isNew: true,
+  },
+  {
+    id: 'word-scramble',
+    name: 'Word Scramble',
+    tagline: 'Unscramble as many words as you can in 60 seconds.',
+    category: 'words',
+    kind: 'game',
+    minutes: 1,
+    howTo: ['Rearrange the letters into a real word.', 'Submit with Enter or the button.', 'Skip if you are stuck — the clock keeps ticking.'],
+    score: { label: 'Best score', better: 'high', unit: 'pts' },
+    isNew: true,
+  },
 
   // Arcade
   {
@@ -163,6 +198,54 @@ export const TOYS: Toy[] = [
     howTo: ['Press start and wait for the pad to turn navy.', 'Click as fast as you can.', 'Clicking early resets the round.'],
     score: { label: 'Fastest', better: 'low', unit: 'ms', legacyKey: 'bb-reaction-best' },
   },
+  {
+    id: 'mole-mash',
+    name: 'Mole Mash',
+    tagline: 'Whack the moles before they duck. Instant fidget arcade.',
+    category: 'arcade',
+    kind: 'game',
+    minutes: 1,
+    howTo: ['Moles pop from holes for a short beat.', 'Tap them to score.', 'Misses end the streak — survive the 30s run.'],
+    score: { label: 'High score', better: 'high', unit: 'pts' },
+    isNew: true,
+  },
+
+  // Sort & tidy
+  {
+    id: 'lights-out',
+    name: 'Lights Out',
+    tagline: 'Tap pads to flip neighbors until the board goes dark.',
+    category: 'sort',
+    kind: 'game',
+    minutes: 3,
+    howTo: ['Tap a pad to flip it and its neighbors.', 'Turn every light off.', 'New puzzles scramble when you win.'],
+    score: { label: 'Fewest moves', better: 'low', unit: 'moves' },
+    isNew: true,
+  },
+  {
+    id: 'color-sort',
+    name: 'Color Sort',
+    tagline: 'Pour colors between tubes until each tube is pure.',
+    category: 'sort',
+    kind: 'game',
+    minutes: 4,
+    howTo: ['Tap a tube to pick its top color, then tap another to pour.', 'You can only pour onto the same color or an empty tube.', 'Fill every tube with one color to win.'],
+    score: { label: 'Wins', better: 'high', unit: 'wins' },
+    isNew: true,
+  },
+
+  // Idle & clicks
+  {
+    id: 'desk-clicker',
+    name: 'Desk Clicker',
+    tagline: 'Tap for crumbs, buy upgrades, watch the desk get louder.',
+    category: 'idle',
+    kind: 'game',
+    minutes: 3,
+    howTo: ['Tap the desk to earn crumbs.', 'Buy helpers that generate crumbs while you idle.', 'Progress saves on this device.'],
+    score: { label: 'Best crumbs', better: 'high', unit: 'pts' },
+    isNew: true,
+  },
 
   // Desk tools
   {
@@ -219,6 +302,16 @@ export const TOYS: Toy[] = [
     minutes: 1,
     howTo: ['Tap the coin to flip it.', 'Totals and recent flips are tracked.', 'Reset whenever you like.'],
   },
+  {
+    id: 'dice-tray',
+    name: 'Dice Tray',
+    tagline: 'Roll one to five dice. Fair, local, satisfying.',
+    category: 'desk-tools',
+    kind: 'tool',
+    minutes: 1,
+    howTo: ['Pick how many dice to roll.', 'Tap Roll for a fresh throw.', 'History keeps your last few totals.'],
+    isNew: true,
+  },
 
   // Chill & fidget
   {
@@ -230,6 +323,17 @@ export const TOYS: Toy[] = [
     minutes: 2,
     howTo: ['Tap bubbles to pop them.', 'Pop quickly in a row for combos.', 'Tap empty space to spawn more.'],
     score: { label: 'Best score', better: 'high', unit: 'pts', legacyKey: 'bb-bubble-best' },
+  },
+  {
+    id: 'bubble-wrap',
+    name: 'Bubble Wrap',
+    tagline: 'The classic fidget sheet. Pop every bubble.',
+    category: 'chill',
+    kind: 'chill',
+    minutes: 1,
+    howTo: ['Tap any bubble to pop it.', 'Firm ones need two taps.', 'Reset the sheet whenever you like.'],
+    score: { label: 'Best clear', better: 'high', unit: 'pts' },
+    isNew: true,
   },
   {
     id: 'fidget-orb',
@@ -306,6 +410,28 @@ export const TOYS: Toy[] = [
     howTo: ['Tap the card for a new fact.', 'Save the ones you like.'],
   },
   {
+    id: 'trivia-bite',
+    name: 'Trivia Bite',
+    tagline: 'Ten tiny questions. No account, no shame.',
+    category: 'curious',
+    kind: 'chill',
+    minutes: 2,
+    howTo: ['Read the question and pick an answer.', 'See your score at the end.', 'Shuffle for a fresh set.'],
+    score: { label: 'Best run', better: 'high', unit: 'pts' },
+    isNew: true,
+  },
+  {
+    id: 'higher-lower',
+    name: 'Higher or Lower',
+    tagline: 'Guess if the next number is higher or lower. Streaks only.',
+    category: 'curious',
+    kind: 'chill',
+    minutes: 1,
+    howTo: ['A number from 1–100 appears.', 'Guess whether the next is higher or lower.', 'Wrong guess ends the streak.'],
+    score: { label: 'Best streak', better: 'high', unit: 'streak' },
+    isNew: true,
+  },
+  {
     id: 'decision-doom',
     name: 'Decision Doom',
     tagline: 'Two terrible options. You must pick one.',
@@ -344,4 +470,18 @@ export const TOYS: Toy[] = [
 ];
 
 /** Games rotated through as "Game of the day". */
-export const DAILY_GAME_IDS = ['daily-word', 'twenty48', 'minesweeper', 'mini-sudoku', 'snake', 'brick-breaker', 'simon'];
+export const DAILY_GAME_IDS = [
+  'daily-word',
+  'twenty48',
+  'minesweeper',
+  'mini-sudoku',
+  'snake',
+  'brick-breaker',
+  'simon',
+  'hangman',
+  'word-scramble',
+  'lights-out',
+  'color-sort',
+  'mole-mash',
+  'desk-clicker',
+];

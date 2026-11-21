@@ -5,7 +5,7 @@ import { FUN_FACTS } from '../../data/facts';
   selector: 'app-fact-blast-toy',
   standalone: true,
   template: `
-    <div class="stage">
+    <div class="toy-shell">
       <div class="card" [class.flip]="flipping" (click)="blast()">
         <div class="face front">
           <p class="eyebrow">Weird fact</p>
@@ -17,7 +17,7 @@ import { FUN_FACTS } from '../../data/facts';
           <h2>{{ tag }}</h2>
         </div>
       </div>
-      <div class="actions">
+      <div class="toy-actions">
         <button type="button" class="bb-btn" (click)="blast()">Blast</button>
         <button type="button" class="bb-btn bb-btn--ghost" (click)="save()">Save</button>
       </div>
@@ -33,10 +33,6 @@ import { FUN_FACTS } from '../../data/facts';
   `,
   styles: [
     `
-      .stage {
-        display: grid;
-        gap: 0.9rem;
-      }
       .card {
         position: relative;
         min-height: min(42vh, 240px);
@@ -59,11 +55,12 @@ import { FUN_FACTS } from '../../data/facts';
         display: grid;
         align-content: center;
         gap: 0.7rem;
+        box-shadow: var(--bb-shadow-soft);
       }
       .back {
         transform: rotateY(180deg);
-        background: var(--bb-ink);
-        color: var(--bb-bg);
+        background: var(--bb-navy);
+        color: var(--bb-white);
       }
       .eyebrow,
       .face span,
@@ -80,11 +77,6 @@ import { FUN_FACTS } from '../../data/facts';
         font-size: clamp(1.35rem, 3vw, 1.85rem);
         max-width: 28ch;
       }
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.55rem;
-      }
       @media (max-width: 640px) {
         .card {
           min-height: 200px;
@@ -92,7 +84,7 @@ import { FUN_FACTS } from '../../data/facts';
         .face {
           padding: 1.1rem;
         }
-        .actions .bb-btn {
+        .toy-actions .bb-btn {
           flex: 1;
           text-align: center;
         }

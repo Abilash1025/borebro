@@ -4,48 +4,39 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
   selector: 'app-pixel-pet-toy',
   standalone: true,
   template: `
-    <div class="stage">
-      <div class="pet" [class.sleep]="asleep" [class.happy]="mood > 70" [class.sad]="mood < 30">
+    <div class="toy-shell toy-shell--tool stage">
+      <div class="pet toy-panel toy-panel--flat" [class.sleep]="asleep" [class.happy]="mood > 70" [class.sad]="mood < 30">
         <div class="face">{{ face }}</div>
         <p class="bubble">{{ speech }}</p>
       </div>
 
       <div class="meters">
-        <div><span>Hunger</span><div class="bar"><i [style.width.%]="100 - hunger"></i></div></div>
-        <div><span>Mood</span><div class="bar"><i [style.width.%]="mood"></i></div></div>
-        <div><span>Energy</span><div class="bar"><i [style.width.%]="energy"></i></div></div>
+        <div><span>Hunger</span><div class="toy-meter"><i [style.width.%]="100 - hunger"></i></div></div>
+        <div><span>Mood</span><div class="toy-meter"><i [style.width.%]="mood"></i></div></div>
+        <div><span>Energy</span><div class="toy-meter"><i [style.width.%]="energy"></i></div></div>
       </div>
 
-      <div class="actions">
+      <div class="toy-actions">
         <button type="button" class="bb-btn" (click)="feed()">Feed</button>
         <button type="button" class="bb-btn bb-btn--ghost" (click)="pet()">Pet</button>
         <button type="button" class="bb-btn bb-btn--ghost" (click)="play()">Play</button>
         <button type="button" class="bb-btn bb-btn--ghost" (click)="nap()">Nap</button>
       </div>
-      <p class="log">{{ log }}</p>
+      <p class="toy-hint log">{{ log }}</p>
     </div>
   `,
   styles: [
     `
       .stage {
-        border: 1px solid var(--bb-line);
-        border-radius: var(--bb-radius);
-        background: var(--bb-panel);
-        padding: 1.25rem;
-        display: grid;
-        gap: 1rem;
         justify-items: center;
       }
       .pet {
         width: min(280px, 100%);
         min-height: 180px;
-        border: 1px solid var(--bb-line);
-        border-radius: 20px;
-        background: var(--bb-white);
         display: grid;
         place-items: center;
         position: relative;
-        transition: transform 180ms var(--bb-ease);
+        transition: transform 180ms var(--bb-ease), opacity 180ms var(--bb-ease);
       }
       .pet.happy {
         transform: scale(1.03);
@@ -58,6 +49,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
       }
       .face {
         font-size: 3rem;
+        color: var(--bb-navy);
       }
       .bubble {
         position: absolute;
@@ -79,28 +71,16 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
         font-weight: 650;
         color: var(--bb-muted);
       }
-      .bar {
-        height: 10px;
-        border-radius: 999px;
-        background: var(--bb-bg-deep);
-        overflow: hidden;
-      }
-      .bar i {
-        display: block;
-        height: 100%;
-        background: var(--bb-ink);
-      }
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
+      .toy-actions {
         justify-content: center;
       }
       .log {
-        margin: 0;
-        color: var(--bb-muted);
-        font-weight: 500;
         text-align: center;
+      }
+      @media (max-width: 520px) {
+        .toy-actions .bb-btn {
+          flex: 1 1 calc(50% - 0.5rem);
+        }
       }
     `,
   ],

@@ -67,7 +67,9 @@ type Phase = 'playing' | 'won' | 'over';
         gap: clamp(0.4rem, 1.6vw, 0.7rem);
         padding: clamp(0.4rem, 1.6vw, 0.7rem);
         border-radius: 20px;
+        border: 1px solid var(--bb-line);
         background: var(--bb-bg-deep);
+        box-shadow: var(--bb-shadow-soft);
         user-select: none;
       }
       .cell {
@@ -75,12 +77,12 @@ type Phase = 'playing' | 'won' | 'over';
         display: grid;
         place-items: center;
         border-radius: 12px;
-        background: rgba(255, 252, 246, 0.5);
+        background: rgba(255, 252, 246, 0.55);
         color: var(--bb-navy);
         font-family: var(--bb-font-display);
         font-weight: 700;
         font-size: clamp(1.4rem, 7vw, 2.4rem);
-        transition: background 120ms ease, color 120ms ease;
+        transition: background 120ms var(--bb-ease), color 120ms var(--bb-ease);
       }
       .cell.pop {
         animation: pop 180ms var(--bb-ease);
@@ -105,7 +107,7 @@ type Phase = 'playing' | 'won' | 'over';
         background: var(--bb-navy);
         color: var(--bb-white);
         font-size: clamp(1rem, 5vw, 1.7rem);
-        box-shadow: 0 0 0 3px rgba(11, 31, 58, 0.18);
+        box-shadow: inset 0 0 0 2px rgba(255, 252, 246, 0.18);
       }
     `,
   ],

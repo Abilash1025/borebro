@@ -20,7 +20,9 @@ import { BbLogoComponent } from '../../shared/logo/bb-logo.component';
 
         <nav class="header__nav" aria-label="Primary">
           <a routerLink="/" fragment="useful">Tools</a>
-          <a routerLink="/" fragment="games">Games</a>
+          <a routerLink="/" fragment="words">Words</a>
+          <a routerLink="/" fragment="games">Arcade</a>
+          <a routerLink="/" fragment="chill">Chill</a>
           <a routerLink="/" fragment="browse">Browse</a>
           <button type="button" class="bb-btn bb-btn--accent" (click)="surprise.go()">Surprise me</button>
         </nav>

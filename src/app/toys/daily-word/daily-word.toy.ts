@@ -101,10 +101,10 @@ function writeStorage(key: string, value: unknown): void {
         }
       </div>
 
-      <p class="message" aria-live="polite">{{ message }}</p>
+      <p class="toy-hint message" aria-live="polite">{{ message }}</p>
 
       @if (finished) {
-        <div class="actions">
+        <div class="toy-actions actions">
           @if (mode === 'practice') {
             <button type="button" class="bb-btn" (click)="newPractice()">Next word</button>
           } @else {
@@ -170,14 +170,14 @@ function writeStorage(key: string, value: unknown): void {
         aspect-ratio: 1;
         display: grid;
         place-items: center;
-        border: 2px solid var(--bb-line);
+        border: 1.5px solid var(--bb-line);
         border-radius: 10px;
         background: var(--bb-white);
         color: var(--bb-navy);
         font-weight: 700;
         font-size: clamp(1.2rem, 6vw, 1.75rem);
         text-transform: uppercase;
-        transition: background 240ms ease, border-color 240ms ease, color 240ms ease;
+        transition: background 240ms var(--bb-ease), border-color 240ms var(--bb-ease), color 240ms var(--bb-ease);
       }
       .tile.filled {
         border-color: var(--bb-line-strong);
@@ -191,29 +191,31 @@ function writeStorage(key: string, value: unknown): void {
       .tile.near,
       .key.near {
         background: var(--bb-navy-soft);
-        border-color: var(--bb-navy);
+        border-color: var(--bb-ink-soft);
         color: var(--bb-navy);
       }
       .tile.miss,
       .key.miss {
-        background: #d5d0c5;
-        border-color: #d5d0c5;
-        color: #6e6a62;
+        background: var(--bb-bg-deep);
+        border-color: var(--bb-bg-deep);
+        color: var(--bb-muted);
       }
       .message {
-        margin: 0;
         min-height: 1.5em;
         text-align: center;
-        font-weight: 650;
         color: var(--bb-navy);
+        font-weight: 650;
       }
       .actions {
-        display: flex;
         justify-content: center;
       }
       .keyboard {
         display: grid;
         gap: 0.4rem;
+        padding: 0.55rem;
+        border-radius: 16px;
+        border: 1px solid var(--bb-line);
+        background: var(--bb-panel);
       }
       .krow {
         display: flex;
@@ -226,7 +228,7 @@ function writeStorage(key: string, value: unknown): void {
         min-height: 52px;
         border: 1px solid var(--bb-line);
         border-radius: 8px;
-        background: var(--bb-panel);
+        background: var(--bb-white);
         color: var(--bb-navy);
         font-weight: 700;
         font-size: 0.9rem;

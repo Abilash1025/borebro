@@ -13,11 +13,13 @@ interface Cat {
   selector: 'app-cat-chaos-toy',
   standalone: true,
   template: `
-    <div class="shell">
-      <div class="hud">
-        <div><span>Cats</span><strong>{{ cats.length }}</strong></div>
-        <div><span>Pets</span><strong>{{ pets }}</strong></div>
-        <div class="actions">
+    <div class="toy-shell">
+      <div class="toy-hud">
+        <div class="scores">
+          <div class="toy-stat"><span>Cats</span><strong>{{ cats.length }}</strong></div>
+          <div class="toy-stat"><span>Pets</span><strong>{{ pets }}</strong></div>
+        </div>
+        <div class="toy-actions">
           <button type="button" class="bb-btn" (click)="spawn()">Spawn</button>
           <button type="button" class="bb-btn bb-btn--ghost" (click)="clear()">Clear</button>
         </div>
@@ -42,33 +44,9 @@ interface Cat {
   `,
   styles: [
     `
-      .shell {
-        display: grid;
-        gap: 0.75rem;
-      }
-      .hud {
+      .scores {
         display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-        align-items: end;
-        justify-content: space-between;
-      }
-      .hud span {
-        display: block;
-        font-size: 0.68rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--bb-muted);
-        font-weight: 650;
-      }
-      .hud strong {
-        font-family: var(--bb-font-display);
-        font-size: 1.35rem;
-      }
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.45rem;
+        gap: 1.1rem;
       }
       .stage {
         position: relative;

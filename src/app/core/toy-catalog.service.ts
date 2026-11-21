@@ -34,7 +34,16 @@ export class ToyCatalogService {
   }
 
   getFeatured(): Toy[] {
-    const picks = ['focus-timer', 'daily-word', 'twenty48', 'scratch-pad', 'snake', 'minesweeper'];
+    const picks = [
+      'focus-timer',
+      'daily-word',
+      'hangman',
+      'desk-clicker',
+      'color-sort',
+      'bubble-wrap',
+      'snake',
+      'mole-mash',
+    ];
     return picks.map((id) => this.getById(id)).filter((toy): toy is Toy => !!toy);
   }
 

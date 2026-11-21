@@ -400,9 +400,9 @@ export class DockComponent {
       case 'tools':
         return 'Timers, notes, passwords, converters — open one and get back to work.';
       case 'games':
-        return 'Puzzles and arcade classics with scores saved on this device.';
+        return 'Words, puzzles, arcade, sort, and idle — scores stay on this device.';
       case 'chill':
-        return 'No pressure fidgets, facts, and tiny distractions.';
+        return 'Fidgets, trivia bites, facts, and tiny distractions.';
       default: {
         const unhandled: never = section;
         return unhandled;
@@ -417,7 +417,7 @@ export class DockComponent {
       case 'games':
         return 'games';
       case 'chill':
-        return 'browse';
+        return 'chill';
       default: {
         const unhandled: never = section;
         return unhandled;

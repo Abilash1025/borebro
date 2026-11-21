@@ -12,11 +12,13 @@ interface Blob {
   selector: 'app-color-spill-toy',
   standalone: true,
   template: `
-    <div class="shell">
-      <div class="toolbar">
-        <button type="button" class="bb-btn bb-btn--ghost" (click)="undo()" [disabled]="!history.length">Undo</button>
-        <button type="button" class="bb-btn bb-btn--ghost" (click)="clear()">Clear</button>
-        <span>{{ blobs.length }} ink blots · seed {{ seed }}</span>
+    <div class="toy-shell">
+      <div class="toy-hud">
+        <p class="toy-hint">{{ blobs.length }} ink blots · seed {{ seed }}</p>
+        <div class="toy-actions">
+          <button type="button" class="bb-btn bb-btn--ghost" (click)="undo()" [disabled]="!history.length">Undo</button>
+          <button type="button" class="bb-btn bb-btn--ghost" (click)="clear()">Clear</button>
+        </div>
       </div>
       <div class="stage" (pointerdown)="spill($event)">
         @for (blob of blobs; track blob.id) {
@@ -34,18 +36,6 @@ interface Blob {
   `,
   styles: [
     `
-      .shell {
-        display: grid;
-        gap: 0.75rem;
-      }
-      .toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.55rem;
-        align-items: center;
-        font-weight: 550;
-        color: var(--bb-muted);
-      }
       .stage {
         position: relative;
         min-height: min(52vh, 420px);
@@ -67,7 +57,7 @@ interface Blob {
         position: absolute;
         border-radius: 42% 58% 60% 40%;
         transform: translate(-50%, -50%);
-        background: #141414;
+        background: var(--bb-navy);
         mix-blend-mode: multiply;
         pointer-events: none;
         animation: bb-pop-in 280ms var(--bb-ease) both;

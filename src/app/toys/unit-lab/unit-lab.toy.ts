@@ -8,40 +8,43 @@ type Kind = 'length' | 'weight' | 'temp';
   standalone: true,
   imports: [FormsModule],
   template: `
-    <div class="toy-shell">
+    <div class="toy-shell toy-shell--tool">
       <div class="tabs">
         <button type="button" class="bb-chip" [class.bb-chip--active]="kind === 'length'" (click)="setKind('length')">Length</button>
         <button type="button" class="bb-chip" [class.bb-chip--active]="kind === 'weight'" (click)="setKind('weight')">Weight</button>
         <button type="button" class="bb-chip" [class.bb-chip--active]="kind === 'temp'" (click)="setKind('temp')">Temp</button>
       </div>
 
-      <label>
-        Value
-        <input type="number" [(ngModel)]="value" />
-      </label>
-
-      <div class="row">
-        <label>
-          From
-          <select [(ngModel)]="from">
-            @for (unit of units; track unit) {
-              <option [value]="unit">{{ unit }}</option>
-            }
-          </select>
+      <div class="toy-panel">
+        <label class="toy-field">
+          Value
+          <input type="number" name="value" [(ngModel)]="value" inputmode="decimal" />
         </label>
-        <label>
-          To
-          <select [(ngModel)]="to">
-            @for (unit of units; track unit) {
-              <option [value]="unit">{{ unit }}</option>
-            }
-          </select>
-        </label>
+        <div class="row">
+          <label class="toy-field">
+            From
+            <select [(ngModel)]="from">
+              @for (unit of units; track unit) {
+                <option [value]="unit">{{ unit }}</option>
+              }
+            </select>
+          </label>
+          <button type="button" class="swap" (click)="swap()" aria-label="Swap units">⇄</button>
+          <label class="toy-field">
+            To
+            <select [(ngModel)]="to">
+              @for (unit of units; track unit) {
+                <option [value]="unit">{{ unit }}</option>
+              }
+            </select>
+          </label>
+        </div>
       </div>
 
       <div class="result">
         <p class="eyebrow">Result</p>
-        <h2>{{ result }} {{ to }}</h2>
+        <h2>{{ result }} <small>{{ to }}</small></h2>
+        <p class="toy-hint">{{ value || 0 }} {{ from }} → {{ to }}</p>
       </div>
     </div>
   `,
@@ -52,28 +55,30 @@ type Kind = 'length' | 'weight' | 'temp';
         flex-wrap: wrap;
         gap: 0.4rem;
       }
-      label {
-        display: grid;
-        gap: 0.35rem;
-        font-weight: 650;
-        color: var(--bb-navy);
-      }
-      input,
-      select {
-        border: 1px solid var(--bb-line);
-        border-radius: 12px;
-        padding: 0.75rem 0.85rem;
-        background: var(--bb-white);
-        color: var(--bb-ink);
-      }
       .row {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.75rem;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 0.65rem;
+        align-items: end;
+        margin-top: 0.85rem;
+      }
+      .swap {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        border: 1px solid var(--bb-line);
+        background: var(--bb-white);
+        color: var(--bb-navy);
+        font-size: 1.1rem;
+        cursor: pointer;
+        margin-bottom: 0.1rem;
       }
       .result {
-        border-top: 1px solid var(--bb-line);
-        padding-top: 0.85rem;
+        border: 1px solid var(--bb-line);
+        border-radius: 22px;
+        background: linear-gradient(160deg, var(--bb-white), var(--bb-panel));
+        padding: 1.15rem 1.2rem;
+        box-shadow: var(--bb-shadow-soft);
       }
       .eyebrow {
         margin: 0 0 0.25rem;
@@ -85,12 +90,21 @@ type Kind = 'length' | 'weight' | 'temp';
       }
       h2 {
         margin: 0;
-        font-size: clamp(1.7rem, 5vw, 2.1rem);
+        font-size: clamp(1.9rem, 5vw, 2.4rem);
         color: var(--bb-navy);
+      }
+      h2 small {
+        font-size: 0.55em;
+        color: var(--bb-muted);
+        font-family: var(--bb-font-body);
+        font-weight: 650;
       }
       @media (max-width: 640px) {
         .row {
           grid-template-columns: 1fr;
+        }
+        .swap {
+          width: 100%;
         }
       }
     `,
@@ -117,9 +131,15 @@ export class UnitLabToy {
 
   setKind(kind: Kind): void {
     this.kind = kind;
-    this.from = this.units[0];
-    this.to = this.units[1] ?? this.units[0];
+    this.from = this.units[0]!;
+    this.to = this.units[1] ?? this.units[0]!;
     this.value = 1;
+  }
+
+  swap(): void {
+    const prev = this.from;
+    this.from = this.to;
+    this.to = prev;
   }
 
   private convert(value: number, from: string, to: string): number {

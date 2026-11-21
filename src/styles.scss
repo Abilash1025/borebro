@@ -225,8 +225,38 @@ svg {
 
 .toy-shell {
   display: grid;
-  gap: 0.9rem;
+  gap: 1rem;
   width: 100%;
+}
+
+.toy-shell--tool {
+  gap: 1.15rem;
+}
+
+.toy-shell.game {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.toy-shell.game .toy-hud .scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+}
+
+.toy-panel {
+  border: 1px solid var(--bb-line);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(11, 31, 58, 0.05), transparent 42%),
+    var(--bb-panel);
+  padding: 1.15rem 1.2rem;
+  box-shadow: var(--bb-shadow-soft);
+}
+
+.toy-panel--flat {
+  background: var(--bb-white);
+  box-shadow: none;
 }
 
 .toy-hud {
@@ -235,6 +265,17 @@ svg {
   gap: 0.75rem 1rem;
   align-items: end;
   justify-content: space-between;
+}
+
+.toy-hud--grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  align-items: stretch;
+}
+
+.toy-stat {
+  min-width: 0;
 }
 
 .toy-stat span {
@@ -272,6 +313,55 @@ svg {
   color: var(--bb-muted);
   font-size: 0.9rem;
   font-weight: 500;
+}
+
+.toy-field {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 650;
+  color: var(--bb-navy);
+}
+
+.toy-field input,
+.toy-field textarea,
+.toy-field select,
+.bb-input {
+  width: 100%;
+  border: 1px solid var(--bb-line);
+  border-radius: 14px;
+  background: var(--bb-white);
+  padding: 0.85rem 1rem;
+  color: var(--bb-ink);
+}
+
+.toy-field input:focus,
+.toy-field textarea:focus,
+.toy-field select:focus,
+.bb-input:focus {
+  border-color: var(--bb-navy);
+  outline: none;
+  box-shadow: var(--bb-focus);
+}
+
+.toy-meter {
+  width: 100%;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--bb-navy-soft);
+  overflow: hidden;
+}
+
+.toy-meter > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--bb-ink-soft), var(--bb-navy));
+}
+
+@media (max-width: 640px) {
+  .toy-hud--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @keyframes bb-pop-in {

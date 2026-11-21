@@ -6,16 +6,18 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [FormsModule],
   template: `
-    <div class="shell">
-      <div class="toolbar">
-        <label>
+    <div class="toy-shell">
+      <div class="toy-hud">
+        <label class="ink">
           Ink
           <input type="range" min="2" max="28" [(ngModel)]="size" />
         </label>
-        <button type="button" class="bb-btn bb-btn--ghost" (click)="undo()" [disabled]="!history.length">Undo</button>
-        <button type="button" class="bb-btn bb-btn--ghost" (click)="clear()">Clear</button>
-        <span>{{ modeLabel }}</span>
+        <div class="toy-actions">
+          <button type="button" class="bb-btn bb-btn--ghost" (click)="undo()" [disabled]="!history.length">Undo</button>
+          <button type="button" class="bb-btn bb-btn--ghost" (click)="clear()">Clear</button>
+        </div>
       </div>
+      <p class="toy-hint">{{ modeLabel }}</p>
       <canvas
         #canvas
         class="canvas"
@@ -26,29 +28,20 @@ import { FormsModule } from '@angular/forms';
         (pointerup)="stop()"
         (pointerleave)="stop()"
       ></canvas>
-      <p class="hint">Hold Shift for perfect ink lines. Release for soft pressure strokes.</p>
+      <p class="toy-hint">Hold Shift for perfect ink lines. Release for soft pressure strokes.</p>
     </div>
   `,
   styles: [
     `
-      .shell {
-        display: grid;
-        gap: 0.75rem;
-      }
-      .toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.75rem;
-        align-items: center;
-        font-weight: 550;
-      }
-      label {
+      .ink {
         display: inline-flex;
         gap: 0.55rem;
         align-items: center;
         flex: 1 1 180px;
+        font-weight: 650;
+        color: var(--bb-navy);
       }
-      label input {
+      .ink input {
         width: min(180px, 100%);
         accent-color: var(--bb-navy);
       }
@@ -62,19 +55,11 @@ import { FormsModule } from '@angular/forms';
         touch-action: none;
         cursor: crosshair;
       }
-      .hint {
-        margin: 0;
-        color: var(--bb-muted);
-        font-size: 0.88rem;
-      }
       @media (max-width: 640px) {
-        .toolbar {
-          gap: 0.55rem;
-        }
-        label {
+        .ink {
           width: 100%;
         }
-        label input {
+        .ink input {
           width: 100%;
         }
       }

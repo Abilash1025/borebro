@@ -197,6 +197,74 @@ import { Component, Input } from '@angular/core';
           <rect class="f" x="37" y="26" width="5" height="5" />
           <path class="s" d="M26 38h12M22 48v6M42 48v6" />
         }
+        @case ('hangman') {
+          <path class="s" d="M16 54h32M24 54V12h20v8" />
+          <circle class="s" cx="44" cy="26" r="6" />
+          <path class="s" d="M44 32v14M38 38h12M40 46l4 8M48 46l-4 8" />
+        }
+        @case ('word-scramble') {
+          <rect class="s" x="8" y="20" width="14" height="24" rx="3" />
+          <rect class="t" x="25" y="20" width="14" height="24" rx="3" />
+          <rect class="f" x="42" y="20" width="14" height="24" rx="3" />
+        }
+        @case ('slide-tiles') {
+          <rect class="s" x="10" y="10" width="44" height="44" rx="6" />
+          <rect class="f" x="14" y="14" width="16" height="16" rx="3" />
+          <rect class="t" x="34" y="14" width="16" height="16" rx="3" />
+          <rect class="t" x="14" y="34" width="16" height="16" rx="3" />
+        }
+        @case ('lights-out') {
+          <rect class="f" x="12" y="12" width="16" height="16" rx="4" />
+          <rect class="s" x="36" y="12" width="16" height="16" rx="4" />
+          <rect class="s" x="12" y="36" width="16" height="16" rx="4" />
+          <rect class="f" x="36" y="36" width="16" height="16" rx="4" />
+        }
+        @case ('color-sort') {
+          <path class="s" d="M18 12v36a8 8 0 0 0 16 0V12" />
+          <path class="s" d="M38 18v30a6 6 0 0 0 12 0V18" />
+          <path class="f" d="M20 36h12v8a6 6 0 0 1-12 0z" />
+        }
+        @case ('desk-clicker') {
+          <rect class="s" x="8" y="28" width="48" height="22" rx="4" />
+          <circle class="f" cx="32" cy="20" r="10" />
+          <path class="s" d="M20 50h24" />
+        }
+        @case ('mole-mash') {
+          <ellipse class="s" cx="32" cy="44" rx="18" ry="8" />
+          <circle class="f" cx="32" cy="28" r="12" />
+          <circle class="inv-f" cx="27" cy="26" r="2" />
+          <circle class="inv-f" cx="37" cy="26" r="2" />
+        }
+        @case ('bubble-wrap') {
+          <circle class="s" cx="18" cy="20" r="7" />
+          <circle class="s" cx="36" cy="20" r="7" />
+          <circle class="s" cx="54" cy="20" r="7" />
+          <circle class="t" cx="18" cy="40" r="7" />
+          <circle class="f" cx="36" cy="40" r="7" />
+          <circle class="t" cx="54" cy="40" r="7" />
+        }
+        @case ('trivia-bite') {
+          <circle class="s" cx="32" cy="32" r="22" />
+          <path class="s thick" d="M32 18v16" />
+          <circle class="f" cx="32" cy="42" r="3" />
+        }
+        @case ('dice-tray') {
+          <rect class="s" x="12" y="14" width="28" height="28" rx="6" />
+          <circle class="f" cx="20" cy="22" r="2.5" />
+          <circle class="f" cx="32" cy="34" r="2.5" />
+          <rect class="t" x="28" y="28" width="24" height="24" rx="6" />
+          <circle class="f" cx="40" cy="40" r="2.2" />
+        }
+        @case ('higher-lower') {
+          <path class="s thick" d="M18 40l14-20 14 20" />
+          <path class="s" d="M18 46h28" />
+          <circle class="f" cx="32" cy="20" r="4" />
+        }
+        @case ('coin-flip') {
+          <circle class="s" cx="32" cy="32" r="20" />
+          <circle class="t" cx="32" cy="32" r="14" />
+          <text x="32" y="37" class="lbl">H</text>
+        }
         @default {
           <circle class="s" cx="32" cy="32" r="20" />
           <circle class="f" cx="32" cy="32" r="6" />

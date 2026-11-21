@@ -6,110 +6,83 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [FormsModule],
   template: `
-    <div class="stage">
-      <div class="hud">
-        <div><span>Time</span><strong>{{ timeLeft }}s</strong></div>
-        <div><span>WPM</span><strong>{{ wpm }}</strong></div>
-        <div><span>Accuracy</span><strong>{{ accuracy }}%</strong></div>
-        <div><span>Best WPM</span><strong>{{ bestWpm }}</strong></div>
+    <div class="toy-shell game">
+      <div class="toy-hud toy-hud--grid stats">
+        <div class="toy-stat"><span>Time</span><strong>{{ timeLeft }}s</strong></div>
+        <div class="toy-stat"><span>WPM</span><strong>{{ wpm }}</strong></div>
+        <div class="toy-stat"><span>Accuracy</span><strong>{{ accuracy }}%</strong></div>
+        <div class="toy-stat"><span>Best WPM</span><strong>{{ bestWpm }}</strong></div>
       </div>
 
       <div class="prompt" aria-live="polite">
         @for (ch of promptChars; track $index) {
-          <span [class.ok]="$index < typed.length && typed[$index] === ch" [class.bad]="$index < typed.length && typed[$index] !== ch" [class.cursor]="$index === typed.length">{{ ch }}</span>
+          <span
+            [class.ok]="$index < typed.length && typed[$index] === ch"
+            [class.bad]="$index < typed.length && typed[$index] !== ch"
+            [class.cursor]="$index === typed.length"
+          >{{ ch }}</span>
         }
       </div>
 
-      <input
-        type="text"
-        [(ngModel)]="typed"
-        (ngModelChange)="onType()"
-        [disabled]="!running"
-        placeholder="Start the run, then type the line…"
-        autocomplete="off"
-        autocapitalize="off"
-        spellcheck="false"
-      />
+      <label class="toy-field">
+        Type here
+        <input
+          type="text"
+          class="bb-input"
+          [(ngModel)]="typed"
+          (ngModelChange)="onType()"
+          [disabled]="!running"
+          placeholder="Start the run, then type the line…"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+      </label>
 
-      <div class="actions">
-        <button type="button" class="bb-btn" (click)="start()">{{ running ? 'Restart 45s' : 'Start 45s dash' }}</button>
-        <p>{{ status }}</p>
+      <div class="toy-actions">
+        <button type="button" class="bb-btn" (click)="start()">
+          {{ running ? 'Restart 45s' : 'Start 45s dash' }}
+        </button>
       </div>
+      <p class="toy-hint" aria-live="polite">{{ status }}</p>
     </div>
   `,
   styles: [
     `
-      .stage {
-        border: 1px solid var(--bb-line);
-        border-radius: var(--bb-radius);
-        background: var(--bb-panel);
-        padding: 1.25rem;
-        display: grid;
-        gap: 1rem;
+      .game {
+        max-width: 560px;
+        margin-inline: auto;
       }
-      .hud {
-        display: grid;
+      .stats {
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.75rem;
-      }
-      .hud div {
-        display: grid;
-        gap: 0.2rem;
-      }
-      .hud span {
-        font-size: 0.68rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--bb-muted);
-        font-weight: 650;
-      }
-      .hud strong {
-        font-family: var(--bb-font-display);
-        font-size: 1.45rem;
       }
       .prompt {
-        min-height: 4.5rem;
-        padding: 1rem;
+        min-height: 5rem;
+        padding: 1.1rem 1.15rem;
         background: var(--bb-white);
         border: 1px solid var(--bb-line);
-        border-radius: 14px;
+        border-radius: 18px;
         font-family: var(--bb-font-display);
-        font-size: clamp(1.3rem, 3vw, 1.8rem);
-        line-height: 1.35;
+        font-size: clamp(1.35rem, 3.2vw, 1.85rem);
+        line-height: 1.4;
+        box-shadow: var(--bb-shadow-soft);
       }
       .prompt span {
-        color: rgba(20, 20, 20, 0.28);
+        color: rgba(11, 31, 58, 0.28);
       }
       .prompt .ok {
-        color: var(--bb-ink);
+        color: var(--bb-navy);
       }
       .prompt .bad {
         color: #8a1f1f;
         background: rgba(138, 31, 31, 0.08);
+        border-radius: 3px;
       }
       .prompt .cursor {
-        border-bottom: 2px solid var(--bb-ink);
-      }
-      input {
-        border: 1px solid var(--bb-line);
-        border-radius: 12px;
-        padding: 0.9rem 1rem;
-        background: var(--bb-white);
-        font-size: 1.05rem;
-      }
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.85rem;
-        align-items: center;
-      }
-      .actions p {
-        margin: 0;
-        color: var(--bb-muted);
-        font-weight: 500;
+        border-bottom: 2px solid var(--bb-navy);
       }
       @media (max-width: 640px) {
-        .hud {
+        .stats {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
       }
@@ -125,7 +98,7 @@ export class TypingDashToy implements OnDestroy {
     'open a toy close a tab reclaim five soft minutes',
   ];
 
-  prompt = this.lines[0];
+  prompt = this.lines[0]!;
   typed = '';
   timeLeft = 45;
   running = false;
@@ -153,7 +126,7 @@ export class TypingDashToy implements OnDestroy {
 
   start(): void {
     this.stop();
-    this.prompt = this.lines[Math.floor(Math.random() * this.lines.length)];
+    this.prompt = this.lines[Math.floor(Math.random() * this.lines.length)]!;
     this.typed = '';
     this.timeLeft = 45;
     this.running = true;
@@ -186,7 +159,7 @@ export class TypingDashToy implements OnDestroy {
   }
 
   private nextLine(): void {
-    this.prompt = this.lines[Math.floor(Math.random() * this.lines.length)];
+    this.prompt = this.lines[Math.floor(Math.random() * this.lines.length)]!;
     this.typed = '';
     this.status = 'Clean line. Keep going.';
   }

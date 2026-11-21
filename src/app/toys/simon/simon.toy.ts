@@ -19,10 +19,12 @@ type Phase = 'idle' | 'showing' | 'input' | 'over';
           <div class="toy-stat"><span>Round</span><strong>{{ round }}</strong></div>
           <div class="toy-stat"><span>Best</span><strong>{{ best }}</strong></div>
         </div>
-        <label class="sound">
-          <input type="checkbox" [checked]="soundOn" (change)="soundOn = !soundOn" />
-          Sound
-        </label>
+        <div class="toy-actions">
+          <label class="sound">
+            <input type="checkbox" [checked]="soundOn" (change)="soundOn = !soundOn" />
+            Sound
+          </label>
+        </div>
       </div>
 
       <div class="ring">
@@ -85,7 +87,9 @@ type Phase = 'idle' | 'showing' | 'input' | 'over';
         margin-inline: auto;
         border-radius: 50%;
         padding: 4%;
+        border: 1px solid var(--bb-line);
         background: var(--bb-bg-deep);
+        box-shadow: var(--bb-shadow-soft);
       }
       .pads {
         display: grid;
@@ -97,21 +101,21 @@ type Phase = 'idle' | 'showing' | 'input' | 'over';
       .pad {
         border: 0;
         cursor: pointer;
-        transition: filter 120ms ease, transform 120ms ease, box-shadow 120ms ease;
-        filter: saturate(0.85) brightness(0.92);
+        transition: filter 120ms var(--bb-ease), transform 120ms var(--bb-ease), box-shadow 120ms var(--bb-ease);
+        filter: saturate(0.9) brightness(0.94);
         touch-action: manipulation;
       }
       .pad:disabled {
         cursor: default;
       }
       .pad[data-pad='0'] { border-radius: 100% 0 0 0; background: var(--bb-navy); }
-      .pad[data-pad='1'] { border-radius: 0 100% 0 0; background: #3d5f8f; }
+      .pad[data-pad='1'] { border-radius: 0 100% 0 0; background: var(--bb-ink-soft); }
       .pad[data-pad='2'] { border-radius: 0 0 0 100%; background: #8ea3c0; }
       .pad[data-pad='3'] { border-radius: 0 0 100% 0; background: var(--bb-navy-soft); }
       .pad.lit {
-        filter: brightness(1.55) saturate(1.1);
-        transform: scale(0.97);
-        box-shadow: 0 0 0 6px rgba(255, 252, 246, 0.85), 0 0 34px rgba(11, 31, 58, 0.35);
+        filter: brightness(1.28) saturate(1.05);
+        transform: scale(0.98);
+        box-shadow: 0 0 0 4px rgba(255, 252, 246, 0.75);
       }
       .hub {
         position: absolute;
@@ -124,7 +128,8 @@ type Phase = 'idle' | 'showing' | 'input' | 'over';
         place-items: center;
         border-radius: 50%;
         background: var(--bb-panel);
-        border: 6px solid var(--bb-bg-deep);
+        border: 5px solid var(--bb-bg-deep);
+        box-shadow: inset 0 0 0 1px var(--bb-line);
         text-align: center;
         pointer-events: none;
       }

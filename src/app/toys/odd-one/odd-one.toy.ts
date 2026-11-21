@@ -10,70 +10,71 @@ interface Tile {
   selector: 'app-odd-one-toy',
   standalone: true,
   template: `
-    <div class="shell">
-      <div class="hud">
-        <div><span>Score</span><strong>{{ score }}</strong></div>
-        <div><span>Streak</span><strong>{{ streak }}</strong></div>
-        <div><span>Level</span><strong>{{ level }}</strong></div>
-        <div><span>Timer</span><strong>{{ timeLeft }}s</strong></div>
+    <div class="toy-shell game">
+      <div class="toy-hud toy-hud--grid stats">
+        <div class="toy-stat"><span>Score</span><strong>{{ score }}</strong></div>
+        <div class="toy-stat"><span>Streak</span><strong>{{ streak }}</strong></div>
+        <div class="toy-stat"><span>Level</span><strong>{{ level }}</strong></div>
+        <div class="toy-stat"><span>Timer</span><strong>{{ timeLeft }}s</strong></div>
       </div>
-      <p class="msg">{{ message }}</p>
-      <div class="grid" [style.grid-template-columns]="'repeat(' + cols + ', minmax(0, 1fr))'">
-        @for (tile of tiles; track tile.id) {
-          <button type="button" class="tile" (click)="pick(tile)">{{ tile.glyph }}</button>
-        }
+
+      <div class="stage">
+        <div class="grid" [style.grid-template-columns]="'repeat(' + cols + ', minmax(0, 1fr))'" role="group" aria-label="Find the odd glyph">
+          @for (tile of tiles; track tile.id) {
+            <button type="button" class="tile" (click)="pick(tile)" [attr.aria-label]="'Glyph ' + tile.glyph">
+              {{ tile.glyph }}
+            </button>
+          }
+        </div>
       </div>
-      <button type="button" class="bb-btn" (click)="startRun()">{{ running ? 'Restart run' : 'Start 40s run' }}</button>
+
+      <div class="toy-actions">
+        <button type="button" class="bb-btn" (click)="startRun()">
+          {{ running ? 'Restart 40s run' : 'Start 40s run' }}
+        </button>
+      </div>
+      <p class="toy-hint" aria-live="polite">{{ message }}</p>
     </div>
   `,
   styles: [
     `
-      .shell {
-        display: grid;
-        gap: 0.85rem;
+      .game {
+        max-width: 460px;
+        margin-inline: auto;
       }
-      .hud {
-        display: grid;
+      .stats {
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.75rem;
       }
-      .hud span {
-        display: block;
-        font-size: 0.68rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--bb-muted);
-        font-weight: 650;
-      }
-      .hud strong {
-        font-family: var(--bb-font-display);
-        font-size: 1.35rem;
-      }
-      .msg {
-        margin: 0;
-        min-height: 1.4em;
-        font-weight: 550;
-        color: var(--bb-muted);
+      .stage {
+        padding: 0.55rem;
+        border-radius: 20px;
+        background: var(--bb-bg-deep);
       }
       .grid {
         display: grid;
-        gap: 0.65rem;
+        gap: 0.5rem;
       }
       .tile {
         aspect-ratio: 1;
-        border: 1px solid var(--bb-line);
+        border: 0;
         border-radius: 14px;
-        background: var(--bb-panel);
-        font-size: clamp(1.4rem, 4vw, 2rem);
+        background: var(--bb-white);
+        color: var(--bb-navy);
+        font-size: clamp(1.4rem, 5vw, 2rem);
         cursor: pointer;
         transition: background 140ms var(--bb-ease), transform 140ms var(--bb-ease);
+        touch-action: manipulation;
+        box-shadow: inset 0 0 0 1px var(--bb-line);
       }
       .tile:hover {
-        background: var(--bb-white);
+        background: var(--bb-navy-soft);
         transform: translateY(-2px);
       }
+      .tile:active {
+        transform: scale(0.96);
+      }
       @media (max-width: 640px) {
-        .hud {
+        .stats {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
       }
@@ -110,7 +111,7 @@ export class OddOneToy implements OnDestroy {
     this.level = 1;
     this.timeLeft = 40;
     this.running = true;
-    this.message = 'Go. Trust your pattern brain.';
+    this.message = 'Go — trust your pattern brain.';
     if (this.timer) clearInterval(this.timer);
     this.timer = setInterval(() => {
       this.timeLeft -= 1;
@@ -124,7 +125,7 @@ export class OddOneToy implements OnDestroy {
   }
 
   nextRound(): void {
-    const set = this.sets[Math.floor(Math.random() * this.sets.length)];
+    const set = this.sets[Math.floor(Math.random() * this.sets.length)]!;
     this.cols = this.level >= 4 ? 4 : 3;
     const count = this.cols * this.cols;
     const oddIndex = Math.floor(Math.random() * count);

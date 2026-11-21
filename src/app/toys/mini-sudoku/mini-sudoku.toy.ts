@@ -138,7 +138,7 @@ function makePuzzle(solution: number[], givens: number): number[] {
         }
         <button type="button" class="bb-btn bb-btn--ghost num erase" aria-label="Erase" (click)="enter(0)">⌫</button>
       </div>
-      <p class="toy-hint">Type 1–6 or use the pad. Arrow keys move the selection. Clashes turn red.</p>
+      <p class="toy-hint">Type 1–6 or use the pad. Arrow keys move the selection. Clashes highlight softly.</p>
     </div>
   `,
   styles: [
@@ -155,10 +155,11 @@ function makePuzzle(solution: number[], givens: number): number[] {
         position: relative;
         display: grid;
         grid-template-columns: repeat(6, minmax(0, 1fr));
-        border: 2.5px solid var(--bb-navy);
-        border-radius: 14px;
+        border: 1px solid var(--bb-line-strong);
+        border-radius: 16px;
         overflow: hidden;
         background: var(--bb-white);
+        box-shadow: var(--bb-shadow-soft);
       }
       .cell {
         aspect-ratio: 1;
@@ -166,24 +167,24 @@ function makePuzzle(solution: number[], givens: number): number[] {
         border-right: 1px solid var(--bb-line);
         border-bottom: 1px solid var(--bb-line);
         background: var(--bb-white);
-        color: #3d5f8f;
+        color: var(--bb-ink-soft);
         font-size: clamp(1.25rem, 6vw, 1.8rem);
         font-weight: 600;
         cursor: pointer;
         touch-action: manipulation;
       }
       .cell.edge-r {
-        border-right: 2.5px solid var(--bb-navy);
+        border-right: 2px solid var(--bb-navy);
       }
       .cell.edge-b {
-        border-bottom: 2.5px solid var(--bb-navy);
+        border-bottom: 2px solid var(--bb-navy);
       }
       .cell.given {
         color: var(--bb-navy);
         font-weight: 700;
       }
       .cell.related {
-        background: #f3efe6;
+        background: var(--bb-panel);
       }
       .cell.same {
         background: var(--bb-navy-soft);
@@ -193,10 +194,12 @@ function makePuzzle(solution: number[], givens: number): number[] {
         color: var(--bb-white);
       }
       .cell.conflict {
-        color: #a12f2f;
+        color: #8a2e2e;
+        background: #f3e8e8;
       }
       .cell.conflict.selected {
-        color: #ffd9d9;
+        color: var(--bb-white);
+        background: var(--bb-ink-soft);
       }
       .pad {
         display: grid;
@@ -206,10 +209,20 @@ function makePuzzle(solution: number[], givens: number): number[] {
       .num {
         padding: 0;
         height: 52px;
+        min-height: 48px;
         border-radius: 14px;
         border-color: var(--bb-line-strong);
         font-size: 1.2rem;
         touch-action: manipulation;
+      }
+      @media (max-width: 420px) {
+        .pad {
+          gap: 0.3rem;
+        }
+        .num {
+          height: 46px;
+          font-size: 1.05rem;
+        }
       }
     `,
   ],

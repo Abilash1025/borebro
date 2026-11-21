@@ -31,6 +31,17 @@ import { SnakeToy } from './snake/snake.toy';
 import { BrickBreakerToy } from './brick-breaker/brick-breaker.toy';
 import { SimonToy } from './simon/simon.toy';
 import { TicTacToeToy } from './tic-tac-toe/tic-tac-toe.toy';
+import { HangmanToy } from './hangman/hangman.toy';
+import { WordScrambleToy } from './word-scramble/word-scramble.toy';
+import { SlideTilesToy } from './slide-tiles/slide-tiles.toy';
+import { LightsOutToy } from './lights-out/lights-out.toy';
+import { ColorSortToy } from './color-sort/color-sort.toy';
+import { DeskClickerToy } from './desk-clicker/desk-clicker.toy';
+import { MoleMashToy } from './mole-mash/mole-mash.toy';
+import { BubbleWrapToy } from './bubble-wrap/bubble-wrap.toy';
+import { TriviaBiteToy } from './trivia-bite/trivia-bite.toy';
+import { DiceTrayToy } from './dice-tray/dice-tray.toy';
+import { HigherLowerToy } from './higher-lower/higher-lower.toy';
 
 export const TOY_COMPONENT_MAP: Record<string, Type<unknown>> = {
   'bubble-pop': BubblePopToy,
@@ -65,4 +76,15 @@ export const TOY_COMPONENT_MAP: Record<string, Type<unknown>> = {
   'brick-breaker': BrickBreakerToy,
   simon: SimonToy,
   'tic-tac-toe': TicTacToeToy,
+  hangman: HangmanToy,
+  'word-scramble': WordScrambleToy,
+  'slide-tiles': SlideTilesToy,
+  'lights-out': LightsOutToy,
+  'color-sort': ColorSortToy,
+  'desk-clicker': DeskClickerToy,
+  'mole-mash': MoleMashToy,
+  'bubble-wrap': BubbleWrapToy,
+  'trivia-bite': TriviaBiteToy,
+  'dice-tray': DiceTrayToy,
+  'higher-lower': HigherLowerToy,
 };

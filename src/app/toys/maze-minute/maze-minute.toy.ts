@@ -4,15 +4,15 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
   selector: 'app-maze-minute-toy',
   standalone: true,
   template: `
-    <div class="shell">
-      <div class="hud">
-        <div><span>Time</span><strong>{{ timeLeft }}s</strong></div>
-        <div><span>Moves</span><strong>{{ moves }}</strong></div>
-        <div><span>Best</span><strong>{{ best === null ? '—' : best + 's' }}</strong></div>
-        <div class="status">{{ status }}</div>
+    <div class="toy-shell game">
+      <div class="toy-hud toy-hud--grid">
+        <div class="toy-stat"><span>Time</span><strong>{{ timeLeft }}s</strong></div>
+        <div class="toy-stat"><span>Moves</span><strong>{{ moves }}</strong></div>
+        <div class="toy-stat"><span>Best</span><strong>{{ best === null ? '—' : best + 's' }}</strong></div>
       </div>
+      <p class="toy-hint" aria-live="polite">{{ status }}</p>
 
-      <div class="maze" [style.grid-template-columns]="'repeat(' + size + ', 1fr)'">
+      <div class="maze" [style.grid-template-columns]="'repeat(' + size + ', 1fr)'" role="img" aria-label="Maze">
         @for (cell of cells; track $index; let i = $index) {
           <div
             class="cell"
@@ -26,81 +26,61 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
       </div>
 
       <div class="toolbar">
-        <div class="controls">
-          <button type="button" class="bb-btn" (click)="move(0, -1)">↑</button>
-          <div>
-            <button type="button" class="bb-btn" (click)="move(-1, 0)">←</button>
-            <button type="button" class="bb-btn" (click)="move(1, 0)">→</button>
-          </div>
-          <button type="button" class="bb-btn" (click)="move(0, 1)">↓</button>
+        <div class="pad" aria-label="Direction pad">
+          <button type="button" class="bb-btn bb-btn--ghost up" aria-label="Up" (click)="move(0, -1)">▲</button>
+          <button type="button" class="bb-btn bb-btn--ghost left" aria-label="Left" (click)="move(-1, 0)">◀</button>
+          <button type="button" class="bb-btn bb-btn--ghost right" aria-label="Right" (click)="move(1, 0)">▶</button>
+          <button type="button" class="bb-btn bb-btn--ghost down" aria-label="Down" (click)="move(0, 1)">▼</button>
         </div>
-        <div class="ops">
+        <div class="toy-actions">
           <button type="button" class="bb-btn bb-btn--ghost" (click)="fogEnabled = !fogEnabled; refreshVision()">
             {{ fogEnabled ? 'Fog on' : 'Fog off' }}
           </button>
-          <button type="button" class="bb-btn bb-btn--ghost" (click)="reset()">New maze</button>
+          <button type="button" class="bb-btn" (click)="reset()">New maze</button>
         </div>
       </div>
     </div>
   `,
   styles: [
     `
-      .shell {
-        display: grid;
-        gap: 0.85rem;
-      }
-      .hud {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.75rem;
-        align-items: end;
-      }
-      .hud span {
-        display: block;
-        font-size: 0.68rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--bb-muted);
-        font-weight: 650;
-      }
-      .hud strong {
-        font-family: var(--bb-font-display);
-        font-size: 1.4rem;
-      }
-      .status {
-        font-weight: 600;
-        color: var(--bb-muted);
+      .game {
+        max-width: 480px;
+        margin-inline: auto;
       }
       .maze {
         display: grid;
         gap: 2px;
-        padding: 0.45rem;
+        padding: 0.5rem;
         border: 1px solid var(--bb-line);
-        border-radius: var(--bb-radius-sm);
-        background: var(--bb-ink);
-        max-width: min(460px, 100%);
+        border-radius: 20px;
+        background: var(--bb-bg-deep);
+        box-shadow: var(--bb-shadow-soft);
         width: 100%;
+        max-width: min(460px, 100%);
+        margin-inline: auto;
       }
       .cell {
         aspect-ratio: 1;
-        background: #f4f0e6;
+        background: var(--bb-white);
         border-radius: 3px;
       }
       .wall {
-        background: #2a2a2a;
+        background: var(--bb-navy);
       }
       .goal {
-        background: #cfc6b4;
-        box-shadow: inset 0 0 0 2px #141414;
+        background: #e5eee8;
+        box-shadow: inset 0 0 0 2px var(--bb-success);
       }
       .player {
-        background: #141414;
+        background: var(--bb-ink-soft);
+        box-shadow: inset 0 0 0 2px var(--bb-navy);
       }
       .trail {
-        background: #ddd5c5;
+        background: var(--bb-navy-soft);
       }
       .fog {
-        background: #1d1d1d;
+        background: var(--bb-ink-soft);
+        opacity: 0.88;
       }
       .toolbar {
         display: flex;
@@ -109,23 +89,35 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
         align-items: end;
         justify-content: space-between;
       }
-      .controls {
+      .pad {
         display: grid;
-        justify-items: center;
+        grid-template-columns: repeat(3, 56px);
+        grid-template-areas: '. up .' 'left . right' '. down .';
         gap: 0.35rem;
+        justify-content: center;
       }
-      .controls > div {
-        display: flex;
-        gap: 0.35rem;
+      .pad .bb-btn {
+        padding: 0;
+        height: 48px;
+        border-radius: 14px;
+        border-color: var(--bb-line-strong);
+        touch-action: manipulation;
       }
-      .ops {
-        display: flex;
-        gap: 0.45rem;
-        flex-wrap: wrap;
-      }
-      @media (max-width: 640px) {
-        .hud {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+      .up { grid-area: up; }
+      .down { grid-area: down; }
+      .left { grid-area: left; }
+      .right { grid-area: right; }
+      @media (max-width: 420px) {
+        .toolbar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .pad {
+          justify-content: center;
+          margin-inline: auto;
+        }
+        .toy-actions {
+          justify-content: center;
         }
       }
     `,
