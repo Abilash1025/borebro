@@ -32,7 +32,7 @@ import { Component, Input } from '@angular/core';
         display: grid;
         place-items: center;
         padding: 1rem;
-        background: rgba(239, 233, 220, 0.78);
+        background: rgba(255, 255, 255, 0.78);
         backdrop-filter: blur(4px);
         border-radius: inherit;
         animation: bb-pop-in 260ms var(--bb-ease) both;

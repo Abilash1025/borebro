@@ -1,0 +1,161 @@
+<div class="lab">
+  <header class="lab__head">
+    <p class="bb-eyebrow">Card lab · round 2 · dev only</p>
+    <h1>Five new card directions</h1>
+    <p>Same four cards in each: a game with a best score, a tool, a chill toy and a new game. Hover them, a lot happens on hover. The star works here but is not saved.</p>
+    <nav class="lab__jump" aria-label="Directions">
+      @for (dir of directions; track dir.id) {
+        <a class="bb-chip" routerLink="/card-lab" [fragment]="dir.id">{{ dir.code }} · {{ dir.name }}</a>
+      }
+    </nav>
+  </header>
+
+  <!-- D1 Ticket -->
+  <section class="dir" id="d1">
+    <div class="dir__head"><span class="dir__code">D1</span><h2>{{ directions[0].name }}</h2><p>{{ directions[0].idea }}</p></div>
+    <div class="grid">
+      @for (card of cards; track card.toy.id) {
+        <article class="d1" [attr.data-kind]="card.toy.kind">
+          <div class="d1__stage">
+            <span class="d1__serial bb-mono">No. {{ card.serial }}</span>
+            <ng-container *ngTemplateOutlet="star; context: { $implicit: card }" />
+            <img class="d1__art" [src]="card.art" alt="" width="112" height="112" loading="lazy" />
+          </div>
+          <div class="d1__body">
+            <p class="d1__cat">{{ card.category }} @if (card.toy.isNew) { <span class="bb-badge bb-badge--new">New</span> }</p>
+            <h3><a class="stretch" [routerLink]="['/play', card.toy.id]">{{ card.toy.name }}</a></h3>
+            <p class="d1__tag">{{ card.toy.tagline }}</p>
+          </div>
+          <div class="d1__stub">
+            <span class="d1__fact"><small>Time</small><b class="bb-mono">~{{ card.toy.minutes }}m</b></span>
+            <span class="d1__fact"><small>Best</small><b class="bb-mono">{{ card.best ?? '—' }}</b></span>
+            <span class="d1__cta">{{ card.cta }} <app-icon name="arrow" [size]="13" /></span>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <!-- D2 Cover -->
+  <section class="dir" id="d2">
+    <div class="dir__head"><span class="dir__code">D2</span><h2>{{ directions[1].name }}</h2><p>{{ directions[1].idea }}</p></div>
+    <div class="grid">
+      @for (card of cards; track card.toy.id) {
+        <article class="d2" [attr.data-kind]="card.toy.kind">
+          <div class="d2__top">
+            <span class="d2__chip">{{ card.category }}</span>
+            @if (card.toy.isNew) { <span class="d2__chip d2__chip--new">New</span> }
+            <ng-container *ngTemplateOutlet="star; context: { $implicit: card }" />
+          </div>
+          <img class="d2__art" [src]="card.art" alt="" width="190" height="190" loading="lazy" />
+          <div class="d2__glass">
+            <div class="d2__text">
+              <h3><a class="stretch" [routerLink]="['/play', card.toy.id]">{{ card.toy.name }}</a></h3>
+              <span>~{{ card.toy.minutes }} min @if (card.best) { · ★ {{ card.best }} }</span>
+            </div>
+            <span class="d2__play" aria-hidden="true"><app-icon name="play" [size]="15" [filled]="true" /></span>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <!-- D3 Live preview -->
+  <section class="dir" id="d3">
+    <div class="dir__head"><span class="dir__code">D3</span><h2>{{ directions[2].name }}</h2><p>{{ directions[2].idea }}</p></div>
+    <div class="grid">
+      @for (card of cards; track card.toy.id) {
+        <article class="d3" [attr.data-kind]="card.toy.kind">
+          <div class="d3__screen">
+            <span class="d3__live"><i></i>Preview</span>
+            <ng-container *ngTemplateOutlet="star; context: { $implicit: card }" />
+            <app-card-preview [id]="card.toy.id" />
+          </div>
+          <div class="d3__body">
+            <img class="d3__icon" [src]="card.art" alt="" width="40" height="40" loading="lazy" />
+            <div class="d3__text">
+              <h3><a class="stretch" [routerLink]="['/play', card.toy.id]">{{ card.toy.name }}</a></h3>
+              <span>{{ card.category }} · ~{{ card.toy.minutes }} min</span>
+            </div>
+            @if (card.best) {
+              <span class="d3__best bb-mono"><app-icon name="trophy" [size]="12" />{{ card.best }}</span>
+            }
+          </div>
+          <p class="d3__tag">{{ card.toy.tagline }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <!-- D4 Reveal -->
+  <section class="dir" id="d4">
+    <div class="dir__head"><span class="dir__code">D4</span><h2>{{ directions[3].name }}</h2><p>{{ directions[3].idea }} (First card is shown opened.)</p></div>
+    <div class="grid grid--start">
+      @for (card of cards; track card.toy.id; let first = $first) {
+        <article class="d4" [class.is-open]="first" [attr.data-kind]="card.toy.kind">
+          <div class="d4__head">
+            <span class="d4__art"><img [src]="card.art" alt="" width="52" height="52" loading="lazy" /></span>
+            <div class="d4__title">
+              <span>{{ card.kindLabel }} · {{ card.category }}</span>
+              <h3><a class="stretch" [routerLink]="['/play', card.toy.id]">{{ card.toy.name }}</a></h3>
+            </div>
+            <ng-container *ngTemplateOutlet="star; context: { $implicit: card }" />
+          </div>
+          <p class="d4__tag">{{ card.toy.tagline }}</p>
+          <div class="d4__reveal">
+            <div class="d4__inner">
+              <ol class="d4__steps">
+                @for (step of card.toy.howTo.slice(0, 2); track step; let i = $index) {
+                  <li><span class="bb-mono">{{ i + 1 }}</span>{{ step }}</li>
+                }
+              </ol>
+              <div class="d4__go">
+                <span class="d4__meta">~{{ card.toy.minutes }} min @if (card.best) { · ★ <b class="bb-mono">{{ card.best }}</b> }</span>
+                <span class="d4__play"><app-icon name="play" [size]="13" [filled]="true" /> {{ card.cta }} now</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <!-- D5 Sticker -->
+  <section class="dir" id="d5">
+    <div class="dir__head"><span class="dir__code">D5</span><h2>{{ directions[4].name }}</h2><p>{{ directions[4].idea }}</p></div>
+    <div class="grid">
+      @for (card of cards; track card.toy.id) {
+        <article class="d5" [attr.data-kind]="card.toy.kind" [style.--tilt]="card.tilt + 'deg'">
+          <div class="d5__paper">
+            <span class="d5__tape" aria-hidden="true"></span>
+            <img class="d5__sticker" [src]="card.art" alt="" width="108" height="108" loading="lazy" />
+            @if (card.toy.isNew) { <span class="d5__new">New!</span> }
+            <ng-container *ngTemplateOutlet="star; context: { $implicit: card }" />
+          </div>
+          <h3><a class="stretch" [routerLink]="['/play', card.toy.id]"><mark>{{ card.toy.name }}</mark></a></h3>
+          <p class="d5__tag">{{ card.toy.tagline }}</p>
+          <div class="d5__stamps">
+            <span>~{{ card.toy.minutes }} min</span>
+            <span>{{ card.category }}</span>
+            @if (card.best) { <span class="d5__stamp--best">★ {{ card.best }}</span> }
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <p class="credit">3D art: Microsoft Fluent Emoji (MIT licence), stored in <code>public/art/fluent</code>.</p>
+</div>
+
+<ng-template #star let-card>
+  <button
+    type="button"
+    class="star"
+    [class.is-on]="isPinned(card)"
+    [attr.aria-pressed]="isPinned(card)"
+    [attr.aria-label]="(isPinned(card) ? 'Unpin ' : 'Pin ') + card.toy.name"
+    (click)="togglePin(card)"
+  >
+    <app-icon name="star" [size]="15" [filled]="isPinned(card)" />
+  </button>
+</ng-template>

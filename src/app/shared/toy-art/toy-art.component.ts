@@ -260,10 +260,96 @@ import { Component, Input } from '@angular/core';
           <path class="s" d="M18 46h28" />
           <circle class="f" cx="32" cy="20" r="4" />
         }
-        @case ('coin-flip') {
+        @case ('nonogram') {
+          <rect class="s" x="10" y="10" width="44" height="44" rx="5" />
+          <rect class="f" x="16" y="16" width="10" height="10" rx="2" />
+          <rect class="f" x="38" y="16" width="10" height="10" rx="2" />
+          <rect class="f" x="16" y="38" width="32" height="10" rx="2" />
+        }
+        @case ('four-in-row') {
+          <rect class="s" x="8" y="12" width="48" height="40" rx="6" />
+          <circle class="f" cx="20" cy="40" r="5" />
+          <circle class="f" cx="32" cy="30" r="5" />
+          <circle class="f" cx="44" cy="20" r="5" />
+          <circle class="t" cx="44" cy="40" r="5" />
+        }
+        @case ('word-groups') {
+          <rect class="f" x="10" y="14" width="20" height="16" rx="4" />
+          <rect class="t" x="34" y="14" width="20" height="16" rx="4" />
+          <rect class="s" x="10" y="34" width="20" height="16" rx="4" />
+          <rect class="s" x="34" y="34" width="20" height="16" rx="4" />
+        }
+        @case ('word-ladder') {
+          <path class="s thick" d="M18 10v44M46 10v44" />
+          <path class="s" d="M18 20h28M18 32h28M18 44h28" />
+        }
+        @case ('stack-tower') {
+          <rect class="f" x="12" y="42" width="40" height="10" rx="3" />
+          <rect class="t" x="16" y="29" width="32" height="10" rx="3" />
+          <rect class="s" x="20" y="16" width="24" height="10" rx="3" />
+        }
+        @case ('target-tap') {
+          <circle class="s" cx="32" cy="32" r="22" />
+          <circle class="s" cx="32" cy="32" r="13" />
+          <circle class="f" cx="32" cy="32" r="5" />
+        }
+        @case ('block-fit') {
+          <rect class="f" x="14" y="14" width="16" height="16" rx="3" />
+          <rect class="f" x="14" y="32" width="16" height="16" rx="3" />
+          <rect class="f" x="32" y="32" width="16" height="16" rx="3" />
+          <rect class="s" x="32" y="14" width="16" height="16" rx="3" />
+        }
+        @case ('pipe-link') {
+          <path class="s thick" d="M10 22h18a8 8 0 0 1 8 8v4a8 8 0 0 0 8 8h10" />
+          <circle class="f" cx="10" cy="22" r="4" />
+          <circle class="f" cx="54" cy="42" r="4" />
+        }
+        @case ('desk-cafe') {
+          <rect class="s" x="14" y="24" width="28" height="24" rx="6" />
+          <path class="s" d="M42 28h6a5 5 0 0 1 0 10h-6M22 16c0-4 4-4 4-8M32 16c0-4 4-4 4-8" />
+        }
+        @case ('color-lab') {
           <circle class="s" cx="32" cy="32" r="20" />
-          <circle class="t" cx="32" cy="32" r="14" />
-          <text x="32" y="37" class="lbl">H</text>
+          <path class="f" d="M32 12a20 20 0 0 1 0 40z" />
+        }
+        @case ('text-lab') {
+          <path class="s thick" d="M12 18h20M22 18v28" />
+          <path class="s" d="M38 30h14M38 38h14M38 46h10" />
+        }
+        @case ('calc-tape') {
+          <rect class="s" x="14" y="8" width="36" height="48" rx="6" />
+          <rect class="t" x="20" y="14" width="24" height="10" rx="2" />
+          <circle class="f" cx="24" cy="34" r="2.5" />
+          <circle class="f" cx="32" cy="34" r="2.5" />
+          <circle class="f" cx="40" cy="34" r="2.5" />
+          <circle class="f" cx="24" cy="44" r="2.5" />
+          <circle class="f" cx="32" cy="44" r="2.5" />
+          <circle class="f" cx="40" cy="44" r="2.5" />
+        }
+        @case ('world-clocks') {
+          <circle class="s" cx="32" cy="32" r="21" />
+          <ellipse class="s thin" cx="32" cy="32" rx="10" ry="21" />
+          <path class="s thin" d="M11 32h42" />
+        }
+        @case ('box-breathe') {
+          <circle class="t" cx="32" cy="32" r="20" />
+          <circle class="s" cx="32" cy="32" r="12" />
+          <circle class="f" cx="32" cy="32" r="4" />
+        }
+        @case ('zen-sand') {
+          <path class="s" d="M18 12h28M18 52h28M22 12c0 12 10 16 10 20s-10 8-10 20M42 12c0 12-10 16-10 20s10 8 10 20" />
+          <path class="f" d="M24 50c4-6 12-6 16 0z" />
+          <circle class="f" cx="32" cy="38" r="2" />
+        }
+        @case ('ambient-mixer') {
+          <path class="s" d="M18 14v36M32 14v36M46 14v36" />
+          <circle class="f" cx="18" cy="26" r="4.5" />
+          <circle class="f" cx="32" cy="38" r="4.5" />
+          <circle class="f" cx="46" cy="22" r="4.5" />
+        }
+        @case ('tiny-alchemy') {
+          <path class="s" d="M26 12h12v10l12 22a6 6 0 0 1-5 9H19a6 6 0 0 1-5-9l12-22z" />
+          <path class="f" d="M19 42h26l4 7H15z" />
         }
         @default {
           <circle class="s" cx="32" cy="32" r="20" />

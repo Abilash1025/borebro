@@ -42,6 +42,23 @@ import { BubbleWrapToy } from './bubble-wrap/bubble-wrap.toy';
 import { TriviaBiteToy } from './trivia-bite/trivia-bite.toy';
 import { DiceTrayToy } from './dice-tray/dice-tray.toy';
 import { HigherLowerToy } from './higher-lower/higher-lower.toy';
+import { NonogramToy } from './nonogram/nonogram.toy';
+import { FourInRowToy } from './four-in-row/four-in-row.toy';
+import { WordGroupsToy } from './word-groups/word-groups.toy';
+import { WordLadderToy } from './word-ladder/word-ladder.toy';
+import { StackTowerToy } from './stack-tower/stack-tower.toy';
+import { TargetTapToy } from './target-tap/target-tap.toy';
+import { BlockFitToy } from './block-fit/block-fit.toy';
+import { PipeLinkToy } from './pipe-link/pipe-link.toy';
+import { DeskCafeToy } from './desk-cafe/desk-cafe.toy';
+import { ColorLabToy } from './color-lab/color-lab.toy';
+import { TextLabToy } from './text-lab/text-lab.toy';
+import { CalcTapeToy } from './calc-tape/calc-tape.toy';
+import { WorldClocksToy } from './world-clocks/world-clocks.toy';
+import { BoxBreatheToy } from './box-breathe/box-breathe.toy';
+import { ZenSandToy } from './zen-sand/zen-sand.toy';
+import { AmbientMixerToy } from './ambient-mixer/ambient-mixer.toy';
+import { TinyAlchemyToy } from './tiny-alchemy/tiny-alchemy.toy';
 
 export const TOY_COMPONENT_MAP: Record<string, Type<unknown>> = {
   'bubble-pop': BubblePopToy,
@@ -87,4 +104,21 @@ export const TOY_COMPONENT_MAP: Record<string, Type<unknown>> = {
   'trivia-bite': TriviaBiteToy,
   'dice-tray': DiceTrayToy,
   'higher-lower': HigherLowerToy,
+  nonogram: NonogramToy,
+  'four-in-row': FourInRowToy,
+  'word-groups': WordGroupsToy,
+  'word-ladder': WordLadderToy,
+  'stack-tower': StackTowerToy,
+  'target-tap': TargetTapToy,
+  'block-fit': BlockFitToy,
+  'pipe-link': PipeLinkToy,
+  'desk-cafe': DeskCafeToy,
+  'color-lab': ColorLabToy,
+  'text-lab': TextLabToy,
+  'calc-tape': CalcTapeToy,
+  'world-clocks': WorldClocksToy,
+  'box-breathe': BoxBreatheToy,
+  'zen-sand': ZenSandToy,
+  'ambient-mixer': AmbientMixerToy,
+  'tiny-alchemy': TinyAlchemyToy,
 };

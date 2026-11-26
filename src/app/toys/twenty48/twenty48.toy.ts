@@ -77,7 +77,7 @@ type Phase = 'playing' | 'won' | 'over';
         display: grid;
         place-items: center;
         border-radius: 12px;
-        background: rgba(255, 252, 246, 0.55);
+        background: rgba(255, 255, 255, 0.55);
         color: var(--bb-navy);
         font-family: var(--bb-font-display);
         font-weight: 700;
@@ -107,7 +107,7 @@ type Phase = 'playing' | 'won' | 'over';
         background: var(--bb-navy);
         color: var(--bb-white);
         font-size: clamp(1rem, 5vw, 1.7rem);
-        box-shadow: inset 0 0 0 2px rgba(255, 252, 246, 0.18);
+        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18);
       }
     `,
   ],

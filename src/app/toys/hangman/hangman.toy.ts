@@ -1,12 +1,81 @@
-import { Component, inject } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
 import { ProgressService } from '../../core/progress.service';
+import { SoundService } from '../../core/sound.service';
+import { isTypingTarget } from '../../shared/swipe.directive';
 
 const TOY_ID = 'hangman';
-const WORDS = [
-  'BOREDOM', 'COFFEE', 'PUZZLE', 'BUTTON', 'WINDOW', 'PLANET', 'ORANGE', 'GUITAR',
-  'CASTLE', 'RIBBON', 'LANTERN', 'MIRROR', 'FOREST', 'PENCIL', 'ROCKET', 'WALNUT',
-  'CIRCUS', 'DRAGON', 'SILVER', 'MARKET', 'HAMMOCK', 'KITTEN', 'BOTTLE', 'SUNSET',
+
+interface Entry {
+  word: string;
+  topic: string;
+}
+
+const BANK: Entry[] = [
+  { word: 'COFFEE', topic: 'Desk break' },
+  { word: 'KEYBOARD', topic: 'Tech' },
+  { word: 'NOTEBOOK', topic: 'Desk' },
+  { word: 'BOREDOM', topic: 'Mood' },
+  { word: 'COMPASS', topic: 'Travel' },
+  { word: 'LANTERN', topic: 'Objects' },
+  { word: 'GALAXY', topic: 'Space' },
+  { word: 'NEBULA', topic: 'Space' },
+  { word: 'ORBIT', topic: 'Space' },
+  { word: 'METEOR', topic: 'Space' },
+  { word: 'ECLIPSE', topic: 'Space' },
+  { word: 'PLANET', topic: 'Space' },
+  { word: 'GUITAR', topic: 'Music' },
+  { word: 'RHYTHM', topic: 'Music' },
+  { word: 'CHORUS', topic: 'Music' },
+  { word: 'VINYL', topic: 'Music' },
+  { word: 'TRUMPET', topic: 'Music' },
+  { word: 'CANYON', topic: 'Nature' },
+  { word: 'GLACIER', topic: 'Nature' },
+  { word: 'MEADOW', topic: 'Nature' },
+  { word: 'VOLCANO', topic: 'Nature' },
+  { word: 'REDWOOD', topic: 'Nature' },
+  { word: 'MONSOON', topic: 'Nature' },
+  { word: 'CASCADE', topic: 'Nature' },
+  { word: 'WALNUT', topic: 'Food' },
+  { word: 'AVOCADO', topic: 'Food' },
+  { word: 'PRETZEL', topic: 'Food' },
+  { word: 'PANCAKE', topic: 'Food' },
+  { word: 'ESPRESSO', topic: 'Food' },
+  { word: 'BISCUIT', topic: 'Food' },
+  { word: 'APRICOT', topic: 'Food' },
+  { word: 'BROWSER', topic: 'Tech' },
+  { word: 'PIXEL', topic: 'Tech' },
+  { word: 'WIDGET', topic: 'Tech' },
+  { word: 'ROUTER', topic: 'Tech' },
+  { word: 'CURSOR', topic: 'Tech' },
+  { word: 'SOCKET', topic: 'Tech' },
+  { word: 'BINARY', topic: 'Tech' },
+  { word: 'PUZZLE', topic: 'Games' },
+  { word: 'CASTLE', topic: 'Places' },
+  { word: 'HARBOR', topic: 'Places' },
+  { word: 'MUSEUM', topic: 'Places' },
+  { word: 'LIBRARY', topic: 'Places' },
+  { word: 'BRIDGE', topic: 'Places' },
+  { word: 'MIRROR', topic: 'Objects' },
+  { word: 'HAMMOCK', topic: 'Objects' },
+  { word: 'TEAPOT', topic: 'Objects' },
+  { word: 'PENCIL', topic: 'Objects' },
+  { word: 'BACKPACK', topic: 'Objects' },
+  { word: 'UMBRELLA', topic: 'Objects' },
+  { word: 'ORIGAMI', topic: 'Craft' },
+  { word: 'MOSAIC', topic: 'Craft' },
+  { word: 'SCULPT', topic: 'Craft' },
+  { word: 'SKETCH', topic: 'Craft' },
+  { word: 'QUARTZ', topic: 'Earth' },
+  { word: 'DIAMOND', topic: 'Earth' },
+  { word: 'AMBER', topic: 'Earth' },
+  { word: 'FOSSIL', topic: 'Earth' },
+  { word: 'FALCON', topic: 'Animals' },
+  { word: 'OCTOPUS', topic: 'Animals' },
+  { word: 'PENGUIN', topic: 'Animals' },
+  { word: 'PANTHER', topic: 'Animals' },
+  { word: 'DOLPHIN', topic: 'Animals' },
 ];
+
 const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
 @Component({
@@ -26,7 +95,31 @@ const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
       </div>
 
       <div class="gallows toy-panel" aria-hidden="true">
-        <pre>{{ stages[misses] }}</pre>
+        <span class="topic">{{ entry.topic }}</span>
+        <svg viewBox="0 0 160 124" class="svg" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+          <line x1="20" y1="114" x2="100" y2="114" />
+          <line x1="44" y1="114" x2="44" y2="14" />
+          <line x1="44" y1="14" x2="108" y2="14" />
+          <line x1="108" y1="14" x2="108" y2="28" />
+          @if (misses >= 1) {
+            <circle cx="108" cy="39" r="11" />
+          }
+          @if (misses >= 2) {
+            <line x1="108" y1="50" x2="108" y2="82" />
+          }
+          @if (misses >= 3) {
+            <line x1="108" y1="58" x2="90" y2="72" />
+          }
+          @if (misses >= 4) {
+            <line x1="108" y1="58" x2="126" y2="72" />
+          }
+          @if (misses >= 5) {
+            <line x1="108" y1="82" x2="93" y2="104" />
+          }
+          @if (misses >= 6) {
+            <line x1="108" y1="82" x2="123" y2="104" />
+          }
+        </svg>
         <div class="meter">
           <div class="toy-meter"><i [style.width.%]="(misses / 6) * 100"></i></div>
         </div>
@@ -50,6 +143,11 @@ const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
           </button>
         }
       </div>
+      @if (done) {
+        <div class="toy-actions" style="justify-content: center">
+          <button type="button" class="bb-btn" (click)="newRound()">Next word (Enter)</button>
+        </div>
+      }
     </div>
   `,
   styles: [
@@ -59,21 +157,30 @@ const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
         margin-inline: auto;
         text-align: center;
       }
+      .scores {
+        display: flex;
+        gap: 1.1rem;
+      }
       .gallows {
+        position: relative;
         display: grid;
-        gap: 0.7rem;
+        gap: 0.65rem;
         justify-items: center;
         background:
           radial-gradient(circle at 50% 0%, rgba(11, 31, 58, 0.05), transparent 45%),
           var(--bb-bg-deep);
       }
-      .gallows pre {
-        margin: 0;
-        font-family: ui-monospace, 'IBM Plex Mono', monospace;
-        white-space: pre;
-        line-height: 1.15;
+      .topic {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 700;
+        color: var(--bb-muted);
+      }
+      .svg {
+        width: 150px;
+        height: 116px;
         color: var(--bb-navy);
-        font-size: 0.92rem;
       }
       .meter {
         max-width: 200px;
@@ -82,9 +189,10 @@ const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
       .word {
         margin: 0;
         font-family: var(--bb-font-display);
-        font-size: clamp(1.9rem, 5vw, 2.7rem);
-        letter-spacing: 0.18em;
+        font-size: clamp(1.75rem, 5vw, 2.5rem);
+        letter-spacing: 0.16em;
         color: var(--bb-navy);
+        font-weight: 600;
       }
       .keys {
         display: flex;
@@ -93,8 +201,8 @@ const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
         justify-content: center;
       }
       .key {
-        width: 2.15rem;
-        height: 2.15rem;
+        width: 2.2rem;
+        height: 2.2rem;
         border-radius: 10px;
         border: 1px solid var(--bb-line);
         background: var(--bb-white);
@@ -135,24 +243,18 @@ const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 })
 export class HangmanToy {
   private readonly progress = inject(ProgressService);
+  private readonly sound = inject(SoundService);
   readonly letters = ALPHA;
-  readonly stages = [
-    '  +---+\n  |   |\n      |\n      |\n      |\n=========',
-    '  +---+\n  |   |\n  O   |\n      |\n      |\n=========',
-    '  +---+\n  |   |\n  O   |\n  |   |\n      |\n=========',
-    '  +---+\n  |   |\n  O   |\n /|   |\n      |\n=========',
-    '  +---+\n  |   |\n  O   |\n /|\\  |\n      |\n=========',
-    '  +---+\n  |   |\n  O   |\n /|\\  |\n /    |\n=========',
-    '  +---+\n  |   |\n  O   |\n /|\\  |\n / \\  |\n=========',
-  ];
 
+  entry: Entry = BANK[0]!;
   secret = '';
   guessed = new Set<string>();
   misses = 0;
   wins = 0;
   best = this.progress.getBest(TOY_ID) ?? 0;
-  message = 'Pick a letter.';
+  message = 'Type or tap a letter.';
   done = false;
+  private lastWord = '';
 
   constructor() {
     this.newRound();
@@ -165,36 +267,61 @@ export class HangmanToy {
       .join(' ');
   }
 
+  @HostListener('window:keydown', ['$event'])
+  onKey(event: KeyboardEvent): void {
+    if (isTypingTarget(event) || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'Enter' && this.done) {
+      event.preventDefault();
+      this.newRound();
+      return;
+    }
+    const ch = event.key.toUpperCase();
+    if (/^[A-Z]$/.test(ch)) {
+      event.preventDefault();
+      this.guess(ch);
+    }
+  }
+
   guess(letter: string): void {
     if (this.done || this.guessed.has(letter)) return;
     this.guessed = new Set([...this.guessed, letter]);
     if (!this.secret.includes(letter)) {
       this.misses += 1;
+      this.sound.bad();
       if (this.misses >= 6) {
         this.done = true;
+        this.wins = 0;
         this.message = `Out of tries — it was ${this.secret}.`;
       } else {
-        this.message = 'Not in the word.';
+        this.message = `Not in the word (${6 - this.misses} left).`;
       }
       return;
     }
+    this.sound.click();
     if ([...this.secret].every((ch) => this.guessed.has(ch))) {
       this.done = true;
       this.wins += 1;
-      this.message = 'Solved.';
+      this.message = 'Solved!';
+      this.sound.chime();
       if (this.progress.reportScore(TOY_ID, this.wins, 'high')) {
         this.best = this.wins;
       }
     } else {
-      this.message = 'Nice.';
+      this.message = 'Good letter.';
     }
   }
 
   newRound(): void {
-    this.secret = WORDS[Math.floor(Math.random() * WORDS.length)]!;
+    let pick = BANK[Math.floor(Math.random() * BANK.length)]!;
+    while (pick.word === this.lastWord && BANK.length > 1) {
+      pick = BANK[Math.floor(Math.random() * BANK.length)]!;
+    }
+    this.lastWord = pick.word;
+    this.entry = pick;
+    this.secret = pick.word;
     this.guessed = new Set();
     this.misses = 0;
     this.done = false;
-    this.message = 'Pick a letter.';
+    this.message = 'Type or tap a letter.';
   }
 }

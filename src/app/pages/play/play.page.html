@@ -1,117 +1,194 @@
-<section class="play">
-  <div class="bb-container">
-    <div class="play__nav">
-      <a class="back" routerLink="/">← Home</a>
-      <div class="play__nav-actions">
-        @if (neighbours().prev; as prev) {
-          <a class="bb-btn bb-btn--ghost" [routerLink]="['/play', prev.id]" [attr.title]="prev.name">Prev</a>
-        }
-        @if (neighbours().next; as next) {
-          <a class="bb-btn bb-btn--ghost" [routerLink]="['/play', next.id]" [attr.title]="next.name">Next</a>
-        }
-        <button type="button" class="bb-btn" (click)="surprise.go(id())">Try another</button>
+<div class="page">
+  @if (toy(); as current) {
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <app-icon name="chevron-right" [size]="13" />
+      <a [routerLink]="kindLink()">{{ kindTitle() }}</a>
+      @if (category(); as cat) {
+        <app-icon name="chevron-right" [size]="13" />
+        <a [routerLink]="['/category', cat.slug]">{{ cat.name }}</a>
+      }
+      <app-icon name="chevron-right" [size]="13" />
+      <span aria-current="page">{{ current.name }}</span>
+    </nav>
+
+    <header class="head">
+      <div class="head__name">
+        <span class="head__art" [attr.data-kind]="current.kind" aria-hidden="true">
+          <app-toy-art [id]="current.id" [size]="30" />
+        </span>
+        <div class="head__text">
+          <h1>{{ current.name }}</h1>
+          <p>{{ current.tagline }}</p>
+        </div>
       </div>
-    </div>
 
-    @if (toy(); as current) {
-      <div class="play__layout">
-        <div class="play__main">
-          <header class="play__header">
-            <div class="play__meta">
-              <span class="bb-badge" [class.bb-badge--game]="current.kind === 'game'" [class.bb-badge--fun]="current.kind === 'chill'">
-                {{ kindLabel() }}
-              </span>
-              @if (current.isNew) {
-                <span class="bb-badge bb-badge--new">New</span>
-              }
-              <span class="play__cat">{{ categoryName(current.category) }}</span>
-              <span class="play__cat">~{{ current.minutes }} min</span>
-            </div>
-            <div class="play__title-row">
-              <div>
-                <h1>{{ current.name }}</h1>
-                <p>{{ current.tagline }}</p>
-              </div>
-              <button
-                type="button"
-                class="fav"
-                [class.on]="isFavorite()"
-                [attr.aria-pressed]="isFavorite()"
-                [attr.aria-label]="(isFavorite() ? 'Remove from' : 'Save to') + ' favorites'"
-                (click)="toggleFavorite()"
-              >
-                ★
-              </button>
-            </div>
-            <p class="play__tip">{{ tipText() }}</p>
-            @if (bestLabel(); as best) {
-              <p class="play__best">★ {{ current.score?.label ?? 'Best' }} · {{ best }}</p>
-            }
-          </header>
-
-          <div class="play__stage">
-            @if (toyComponent(); as component) {
-              <ng-container [ngComponentOutlet]="component" />
-            } @else {
-              <div class="missing">
-                <h3>Still warming up</h3>
-                <p>This experience isn’t ready yet. Try another from the sidebar.</p>
-              </div>
-            }
-          </div>
+      <div class="head__actions">
+        <div class="btn-group" role="group" [attr.aria-label]="'Other ' + kindTitle().toLowerCase()">
+          @if (neighbours().prev; as prev) {
+            <a class="icon-btn" [routerLink]="['/play', prev.id]" [attr.title]="'Previous: ' + prev.name" [attr.aria-label]="'Previous: ' + prev.name">
+              <app-icon name="chevron-left" [size]="17" />
+            </a>
+          }
+          @if (neighbours().next; as next) {
+            <a class="icon-btn" [routerLink]="['/play', next.id]" [attr.title]="'Next: ' + next.name" [attr.aria-label]="'Next: ' + next.name">
+              <app-icon name="chevron-right" [size]="17" />
+            </a>
+          }
         </div>
 
-        <aside class="play__side">
-          <div class="side-card">
-            <p class="eyebrow">How to play</p>
-            <ol class="howto">
-              @for (step of current.howTo; track step) {
-                <li>{{ step }}</li>
-              }
-            </ol>
-          </div>
+        <button
+          type="button"
+          class="icon-btn"
+          [attr.aria-pressed]="!sound.muted()"
+          [attr.aria-label]="sound.muted() ? 'Unmute sounds' : 'Mute sounds'"
+          [attr.title]="sound.muted() ? 'Sounds muted — click to unmute' : 'Sounds on — click to mute'"
+          (click)="sound.toggleMute()"
+        >
+          <app-icon [name]="sound.muted() ? 'volume-off' : 'volume-on'" [size]="17" />
+        </button>
 
-          <div class="side-card">
-            <p class="eyebrow">Jump</p>
-            <button type="button" class="bb-btn" (click)="surprise.go(id())">Random pick</button>
-            <a class="side-link" routerLink="/" fragment="useful">All tools</a>
-            <a class="side-link" routerLink="/" fragment="puzzles">Puzzles</a>
-            <a class="side-link" routerLink="/" fragment="games">Arcade</a>
-            <a class="side-link" routerLink="/" fragment="chill">Chill</a>
-            <a class="side-link" routerLink="/" fragment="browse">Full catalog</a>
-          </div>
+        <button
+          type="button"
+          class="icon-btn"
+          [class.is-pinned]="isFavorite()"
+          [attr.aria-pressed]="isFavorite()"
+          [attr.aria-label]="isFavorite() ? 'Unpin ' + current.name : 'Pin ' + current.name"
+          [attr.title]="isFavorite() ? 'Pinned to sidebar' : 'Pin to sidebar'"
+          (click)="toggleFavorite()"
+        >
+          <app-icon name="star" [size]="17" [filled]="isFavorite()" />
+        </button>
 
-          <div class="side-card">
-            <p class="eyebrow">Related</p>
-            <div class="related">
+        <button
+          type="button"
+          class="icon-btn"
+          [class.is-done]="copyState() === 'copied'"
+          [attr.title]="copyState() === 'copied' ? 'Link copied' : copyState() === 'failed' ? 'Copy failed' : 'Copy link'"
+          aria-label="Copy link to this page"
+          (click)="copyLink()"
+        >
+          <app-icon [name]="copyState() === 'copied' ? 'check' : 'link'" [size]="17" />
+        </button>
+
+        @if (canFullscreen) {
+          <button
+            type="button"
+            class="icon-btn"
+            [attr.title]="isFullscreen() ? 'Exit full screen' : 'Full screen'"
+            [attr.aria-label]="isFullscreen() ? 'Exit full screen' : 'Full screen'"
+            (click)="toggleFullscreen()"
+          >
+            <app-icon [name]="isFullscreen() ? 'collapse' : 'expand'" [size]="17" />
+          </button>
+        }
+
+        <button type="button" class="bb-btn bb-btn--ghost bb-btn--sm head__surprise" (click)="surprise.go(current.id)">
+          <app-icon name="shuffle" [size]="15" />
+          <span>Surprise</span>
+        </button>
+
+        <span class="copy-status" aria-live="polite">
+          @switch (copyState()) {
+            @case ('copied') { Link copied }
+            @case ('failed') { Could not copy link }
+          }
+        </span>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="play__stage" #stage [attr.aria-label]="current.name">
+        @if (isFullscreen()) {
+          <button type="button" class="stage__exit bb-btn bb-btn--ghost bb-btn--sm" (click)="toggleFullscreen()">
+            <app-icon name="collapse" [size]="15" /> Exit full screen
+          </button>
+        }
+        @if (toyComponent(); as component) {
+          <ng-container [ngComponentOutlet]="component" />
+        } @else {
+          <div class="bb-empty">
+            <h3>Still warming up</h3>
+            <p>This one is not ready yet. Try something from Up next.</p>
+          </div>
+        }
+      </section>
+
+      <aside class="inspector">
+        <div class="panel">
+          <p class="panel__title">How to {{ current.kind === 'tool' ? 'use' : 'play' }}</p>
+          <ol class="steps">
+            @for (step of current.howTo; track step; let i = $index) {
+              <li><span class="steps__n bb-mono">{{ i + 1 }}</span><span>{{ step }}</span></li>
+            }
+          </ol>
+        </div>
+
+        <div class="panel">
+          <p class="panel__title">
+            <app-icon name="trophy" [size]="14" />
+            {{ current.score ? 'Your best' : 'On this device' }}
+          </p>
+          @if (current.score) {
+            @if (bestLabel(); as best) {
+              <div class="best">
+                <strong class="bb-mono">{{ best }}</strong>
+                <span>{{ current.score.label }}</span>
+              </div>
+            } @else {
+              <p class="panel__note">No {{ current.score.label.toLowerCase() }} yet. {{ savedNote() }}</p>
+            }
+          } @else {
+            <p class="panel__note">{{ savedNote() }}</p>
+          }
+          <div class="kv">
+            <span>Session</span>
+            <strong class="bb-mono">~{{ current.minutes }} min</strong>
+          </div>
+          <div class="kv">
+            <span>Type</span>
+            <span class="bb-badge" [class.bb-badge--game]="current.kind === 'game'" [class.bb-badge--chill]="current.kind === 'chill'">
+              {{ kindLabel() }}
+            </span>
+          </div>
+          @if (current.isNew) {
+            <div class="kv">
+              <span>Status</span>
+              <span class="bb-badge bb-badge--new">New</span>
+            </div>
+          }
+        </div>
+
+        @if (related().length) {
+          <div class="panel">
+            <p class="panel__title">Up next</p>
+            <div class="next">
               @for (item of related(); track item.id) {
-                <a [routerLink]="['/play', item.id]">
-                  <strong>{{ item.name }}</strong>
-                  <span>{{ item.tagline }}</span>
+                <a class="next__item" [routerLink]="['/play', item.id]">
+                  <span class="next__art" [attr.data-kind]="item.kind"><app-toy-art [id]="item.id" [size]="18" /></span>
+                  <span class="next__body">
+                    <strong>{{ item.name }}</strong>
+                    <span>~{{ item.minutes }} min</span>
+                  </span>
+                  <app-icon name="chevron-right" [size]="15" />
                 </a>
               }
             </div>
+            @if (category(); as cat) {
+              <a class="bb-link" [routerLink]="['/category', cat.slug]">More in {{ cat.name }} <app-icon name="arrow" [size]="13" /></a>
+            }
           </div>
-        </aside>
+        }
+      </aside>
+    </div>
+  } @else {
+    <div class="bb-empty not-found">
+      <h3>That one wandered off</h3>
+      <p>We could not find “{{ id() }}”. It may have been renamed. Search or browse the full catalog instead.</p>
+      <div class="not-found__actions">
+        <a class="bb-btn bb-btn--sm" routerLink="/browse">Browse everything</a>
+        <button type="button" class="bb-btn bb-btn--ghost bb-btn--sm" (click)="surprise.go()">Surprise me</button>
       </div>
-
-      <section class="play__more">
-        <div class="section__head">
-          <p class="eyebrow">Continue</p>
-          <h2>More like this</h2>
-        </div>
-        <div class="grid" appProximityField>
-          @for (item of related(); track item.id; let i = $index) {
-            <app-toy-card [toy]="item" [index]="i" />
-          }
-        </div>
-      </section>
-    } @else {
-      <div class="missing-block">
-        <h1>Not found</h1>
-        <p>That item wandered off. Pick something from the catalog.</p>
-        <a class="bb-btn" routerLink="/">Back home</a>
-      </div>
-    }
-  </div>
-</section>
+    </div>
+  }
+</div>

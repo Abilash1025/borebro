@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, HostListener, OnDestroy, inject } from '@angular/core';
+import { SoundService } from '../../core/sound.service';
+import { isTypingTarget } from '../../shared/swipe.directive';
 
 type Face = 'heads' | 'tails';
 
@@ -39,8 +41,8 @@ type Face = 'heads' | 'tails';
             <strong>{{ tails }}</strong>
           </div>
           <div class="toy-stat">
-            <span>Total</span>
-            <strong>{{ heads + tails }}</strong>
+            <span>Streak</span>
+            <strong>{{ streak ? streak + '× ' + (face === 'heads' ? 'H' : 'T') : '—' }}</strong>
           </div>
         </div>
         <div class="bars">
@@ -59,7 +61,7 @@ type Face = 'heads' | 'tails';
         @for (item of history; track $index) {
           <span [class.tails]="item === 'T'">{{ item }}</span>
         } @empty {
-          <p class="toy-hint">Tap the coin to start a run.</p>
+          <p class="toy-hint">Tap the coin or press Space to flip.</p>
         }
       </div>
 
@@ -85,8 +87,8 @@ type Face = 'heads' | 'tails';
         padding: 1.25rem 1rem 1rem;
         border-radius: 28px;
         background:
-          radial-gradient(circle at 50% 20%, rgba(255, 252, 246, 0.9), transparent 42%),
-          linear-gradient(165deg, #efe9dc, #e4dccb 55%, #d9e2ef);
+          radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.9), transparent 42%),
+          linear-gradient(165deg, #ffffff, #f1f3f6 55%, #d9e2ef);
         border: 1px solid var(--bb-line);
       }
       .coin {
@@ -207,15 +209,18 @@ type Face = 'heads' | 'tails';
     `,
   ],
 })
-export class CoinFlipToy {
+export class CoinFlipToy implements OnDestroy {
+  private readonly sound = inject(SoundService);
+
   face: Face = 'heads';
   spinning = false;
   justLanded = false;
   heads = 0;
   tails = 0;
+  streak = 0;
   history: string[] = [];
   private angle = 0;
-  private flipTimer?: ReturnType<typeof setTimeout>;
+  private raf = 0;
   private landTimer?: ReturnType<typeof setTimeout>;
 
   get innerTransform(): string {
@@ -238,10 +243,25 @@ export class CoinFlipToy {
     return total ? 100 - this.headsPct : 0;
   }
 
+  @HostListener('window:keydown', ['$event'])
+  onKey(event: KeyboardEvent): void {
+    if (isTypingTarget(event) || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === ' ' || event.code === 'Space') {
+      event.preventDefault();
+      this.flip();
+    }
+  }
+
+  ngOnDestroy(): void {
+    cancelAnimationFrame(this.raf);
+    if (this.landTimer) clearTimeout(this.landTimer);
+  }
+
   flip(): void {
     if (this.spinning) return;
     this.spinning = true;
     this.justLanded = false;
+    this.sound.pop(600);
     const next: Face = Math.random() < 0.5 ? 'heads' : 'tails';
     const baseTurns = 6 + Math.floor(Math.random() * 3);
     const targetMod = next === 'heads' ? 0 : 180;
@@ -258,26 +278,30 @@ export class CoinFlipToy {
       const eased = 1 - Math.pow(1 - t, 3);
       this.angle = start + (end - start) * eased;
       if (t < 1) {
-        requestAnimationFrame(tick);
+        this.raf = requestAnimationFrame(tick);
         return;
       }
       this.angle = end;
+      const sameAsPrev = this.heads + this.tails > 0 && this.face === next;
       this.face = next;
       if (next === 'heads') this.heads += 1;
       else this.tails += 1;
+      this.streak = sameAsPrev ? this.streak + 1 : 1;
       this.history = [next === 'heads' ? 'H' : 'T', ...this.history].slice(0, 16);
       this.spinning = false;
       this.justLanded = true;
+      this.sound.good();
       this.landTimer = window.setTimeout(() => (this.justLanded = false), 450);
     };
-    requestAnimationFrame(tick);
+    this.raf = requestAnimationFrame(tick);
   }
 
   reset(): void {
-    if (this.flipTimer) clearTimeout(this.flipTimer);
+    cancelAnimationFrame(this.raf);
     if (this.landTimer) clearTimeout(this.landTimer);
     this.heads = 0;
     this.tails = 0;
+    this.streak = 0;
     this.history = [];
     this.face = 'heads';
     this.angle = Math.round(this.angle / 360) * 360;

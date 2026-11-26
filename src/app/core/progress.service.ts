@@ -7,10 +7,52 @@ interface RecentEntry {
   at: number;
 }
 
+export interface RecentToy {
+  toy: Toy;
+  at: number;
+}
+
 const RECENTS_KEY = 'bb-recents';
 const FAVORITES_KEY = 'bb-favorites';
 const BESTS_KEY = 'bb-bests';
+const VISIT_DAYS_KEY = 'bb-visit-days';
+const FOCUS_ROUNDS_KEY = 'bb-focus-rounds';
 const MAX_RECENTS = 8;
+const MAX_VISIT_DAYS = 120;
+const DAY_MS = 86_400_000;
+
+/** Local calendar day as YYYY-MM-DD (so streaks follow the user's midnight, not UTC). */
+function dayKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/** Consecutive days visited, counting back from today. */
+function countStreak(days: readonly string[], today = new Date()): number {
+  const visited = new Set(days);
+  let streak = 0;
+  const cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  while (visited.has(dayKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+export function formatTimeAgo(timestamp: number, now = Date.now()): string {
+  const diff = Math.max(0, now - timestamp);
+  const minutes = Math.floor(diff / 60_000);
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(diff / DAY_MS);
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return `${days} days ago`;
+  return new Date(timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -67,12 +109,47 @@ export class ProgressService {
   private readonly recentsState = signal<RecentEntry[]>(readJson<RecentEntry[]>(RECENTS_KEY, []));
   private readonly favoritesState = signal<string[]>(readJson<string[]>(FAVORITES_KEY, []));
   private readonly bestsState = signal<Record<string, number>>(readJson<Record<string, number>>(BESTS_KEY, {}));
+  private readonly visitDaysState = signal<string[]>(readJson<string[]>(VISIT_DAYS_KEY, []));
+  private readonly focusRoundsState = signal<number>(this.readFocusRounds());
 
-  readonly recentToys = computed<Toy[]>(() =>
+  readonly recentEntries = computed<RecentToy[]>(() =>
     this.recentsState()
-      .map((entry) => this.catalog.getById(entry.id))
-      .filter((toy): toy is Toy => !!toy)
+      .map((entry) => ({ toy: this.catalog.getById(entry.id), at: entry.at }))
+      .filter((entry): entry is RecentToy => !!entry.toy)
   );
+
+  readonly recentToys = computed<Toy[]>(() => this.recentEntries().map((entry) => entry.toy));
+
+  /** Days in a row this device has opened BoreBro (today included). */
+  readonly streak = computed(() => countStreak(this.visitDaysState()));
+
+  /** Total focus rounds finished in the Focus Timer on this device. */
+  readonly focusRounds = computed(() => this.focusRoundsState());
+
+  constructor() {
+    this.markVisitToday();
+  }
+
+  recordFocusRound(): number {
+    const next = this.focusRoundsState() + 1;
+    this.focusRoundsState.set(next);
+    try {
+      localStorage.setItem(FOCUS_ROUNDS_KEY, String(next));
+    } catch (error) {
+      console.warn(`[BoreBro] Could not save "${FOCUS_ROUNDS_KEY}" to localStorage.`, error);
+    }
+    return next;
+  }
+
+  private readFocusRounds(): number {
+    try {
+      const value = Number(localStorage.getItem(FOCUS_ROUNDS_KEY) ?? 0);
+      return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+    } catch (error) {
+      console.warn(`[BoreBro] Could not read "${FOCUS_ROUNDS_KEY}" from localStorage.`, error);
+      return 0;
+    }
+  }
 
   readonly favoriteToys = computed<Toy[]>(() =>
     this.favoritesState()
@@ -138,5 +215,14 @@ export class ProgressService {
     if (!toy.score) return null;
     const best = this.getBest(toy.id, toy.score);
     return best === null ? null : formatScore(best, toy.score.unit);
+  }
+
+  private markVisitToday(): void {
+    const today = dayKey(new Date());
+    const days = this.visitDaysState();
+    if (days.includes(today)) return;
+    const next = [...days, today].slice(-MAX_VISIT_DAYS);
+    this.visitDaysState.set(next);
+    writeJson(VISIT_DAYS_KEY, next);
   }
 }

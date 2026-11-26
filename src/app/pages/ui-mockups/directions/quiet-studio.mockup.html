@@ -1,0 +1,183 @@
+<div class="studio">
+  @switch (view) {
+    @case ('home') {
+      <header class="bar">
+        <span class="wordmark">BoreBro</span>
+        <nav class="bar__links" aria-label="Mockup navigation">
+          <a>Tools</a><a>Games</a><a>Chill</a><a>Index</a>
+        </nav>
+        <div class="bar__right">
+          <span class="bar__search"><app-mock-icon name="search" [size]="17" /></span>
+          <a class="bar__cta">Surprise me</a>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="hero__copy">
+          <p class="kicker">No. 43 · Break desk</p>
+          <h1>BoreBro</h1>
+          <p class="hero__line">A quieter way to spend ten minutes.</p>
+          <p class="hero__support">Real tools and short games, made with care. Nothing to sign up for, nothing leaves your device.</p>
+          <div class="hero__cta">
+            <a class="btn btn--ink">Today’s pick: Color Sort <app-mock-icon name="arrow" [size]="16" /></a>
+            <a class="btn btn--line">Browse the index</a>
+          </div>
+        </div>
+
+        <figure class="still" aria-label="Desk still life illustration">
+          <svg viewBox="0 0 520 420" role="img">
+            <defs>
+              <radialGradient id="qs-shadow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#0b1f3a" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#0b1f3a" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="qs-timer" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1f3a63" />
+                <stop offset="100%" stop-color="#0b1f3a" />
+              </linearGradient>
+              <linearGradient id="qs-brass" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e1c38c" />
+                <stop offset="100%" stop-color="#a8834a" />
+              </linearGradient>
+            </defs>
+            <!-- notebook -->
+            <ellipse cx="150" cy="330" rx="130" ry="20" fill="url(#qs-shadow)" />
+            <g transform="rotate(-8 150 270)">
+              <rect x="60" y="200" width="180" height="120" rx="8" fill="#0b1f3a" />
+              <rect x="60" y="200" width="16" height="120" rx="4" fill="#16305a" />
+              <rect x="205" y="200" width="7" height="120" fill="#a8834a" />
+            </g>
+            <!-- timer -->
+            <ellipse cx="330" cy="300" rx="92" ry="16" fill="url(#qs-shadow)" />
+            <circle cx="330" cy="200" r="92" fill="url(#qs-timer)" />
+            <circle cx="330" cy="200" r="72" fill="#fff" />
+            <path d="M330 200 L330 132 A68 68 0 0 1 392 228 Z" fill="#e8eefc" />
+            <g stroke="#0b1f3a" stroke-width="3" stroke-linecap="round">
+              <line x1="330" y1="134" x2="330" y2="146" />
+              <line x1="396" y1="200" x2="384" y2="200" />
+              <line x1="330" y1="266" x2="330" y2="254" />
+              <line x1="264" y1="200" x2="276" y2="200" />
+              <line x1="330" y1="200" x2="372" y2="222" />
+            </g>
+            <circle cx="330" cy="200" r="6" fill="#a8834a" />
+            <rect x="318" y="96" width="24" height="14" rx="4" fill="#0b1f3a" />
+            <!-- dice -->
+            <ellipse cx="440" cy="356" rx="54" ry="10" fill="url(#qs-shadow)" />
+            <g transform="rotate(12 430 320)">
+              <rect x="400" y="290" width="62" height="62" rx="12" fill="#fff" stroke="#dfe3ea" stroke-width="2" />
+              <circle cx="416" cy="306" r="5" fill="#0b1f3a" />
+              <circle cx="431" cy="321" r="5" fill="#0b1f3a" />
+              <circle cx="446" cy="336" r="5" fill="#0b1f3a" />
+            </g>
+            <g transform="rotate(-14 470 250)">
+              <rect x="446" y="226" width="48" height="48" rx="10" fill="#fff" stroke="#dfe3ea" stroke-width="2" />
+              <circle cx="459" cy="239" r="4" fill="#0b1f3a" />
+              <circle cx="481" cy="261" r="4" fill="#0b1f3a" />
+            </g>
+            <!-- coin -->
+            <ellipse cx="230" cy="378" rx="40" ry="8" fill="url(#qs-shadow)" />
+            <ellipse cx="230" cy="366" rx="38" ry="14" fill="#8c6c38" />
+            <ellipse cx="230" cy="360" rx="38" ry="14" fill="url(#qs-brass)" />
+            <ellipse cx="230" cy="360" rx="27" ry="9" fill="none" stroke="#8c6c38" stroke-width="1.5" />
+          </svg>
+        </figure>
+      </section>
+
+      <section class="index">
+        <div class="index__head">
+          <h2>The index</h2>
+          <div class="filters">
+            @for (filter of filters; track filter; let first = $first) {
+              <a [class.is-on]="first">{{ filter }}</a>
+            }
+          </div>
+        </div>
+
+        <ol class="rows">
+          @for (toy of index; track toy.id; let i = $index) {
+            <li class="row">
+              <span class="row__num">{{ pad(i + 1) }}</span>
+              <span class="row__name">{{ toy.name }}</span>
+              <span class="row__blurb">{{ toy.blurb }}</span>
+              <span class="row__kind">{{ kindLabel(toy.kind) }} · {{ toy.minutes }} min</span>
+              <span class="row__art"><app-toy-art [id]="toy.id" [size]="40" /></span>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+
+    @case ('tool') {
+      <header class="focusbar">
+        <a class="focusbar__back"><app-mock-icon name="back" [size]="16" /> Index</a>
+        <span class="focusbar__title">Focus Timer</span>
+        <span class="focusbar__hint"><kbd>Esc</kbd> to leave</span>
+      </header>
+
+      <section class="focus">
+        <p class="kicker">Focus · round {{ timer.round }} of {{ timer.rounds }}</p>
+        <p class="digits">{{ timer.display }}</p>
+        <div class="ticks" aria-hidden="true">
+          @for (done of timerTicks; track $index) {
+            <i [class.is-done]="done"></i>
+          }
+        </div>
+        <p class="focus__note">One task. Phone face down. The tab title keeps time for you.</p>
+
+        <div class="pill">
+          @for (mode of timer.modes; track mode; let first = $first) {
+            <button type="button" [class.is-on]="first">{{ mode }}</button>
+          }
+          <span class="pill__sep"></span>
+          <button type="button" class="pill__main">Pause</button>
+          <button type="button" aria-label="Reset"><app-mock-icon name="reset" [size]="17" /></button>
+          <button type="button" aria-label="Sound"><app-mock-icon name="sound" [size]="17" /></button>
+        </div>
+      </section>
+
+      <section class="notes">
+        <div>
+          <h3>How it works</h3>
+          <p>Pick a length, press start, and work until the chime. Rounds you finish are counted on this device only.</p>
+        </div>
+        <div>
+          <h3>Today</h3>
+          <p>3 rounds · 1h 12m focused · 4-day streak</p>
+        </div>
+      </section>
+    }
+
+    @case ('game') {
+      <header class="focusbar">
+        <a class="focusbar__back"><app-mock-icon name="back" [size]="16" /> Index</a>
+        <span class="focusbar__title">2048</span>
+        <span class="focusbar__hint"><kbd>←</kbd><kbd>→</kbd> to slide</span>
+      </header>
+
+      <section class="game">
+        <dl class="ledger">
+          <div><dt>Score</dt><dd>{{ stats.score }}</dd></div>
+          <div><dt>Best</dt><dd>{{ stats.best }}</dd></div>
+          <div><dt>Moves</dt><dd>{{ stats.moves }}</dd></div>
+        </dl>
+
+        <div class="board">
+          @for (value of board; track $index) {
+            <span class="cell" [attr.data-v]="value">{{ value || '' }}</span>
+          }
+        </div>
+
+        <div class="side-note">
+          <h3>Slide, merge, climb.</h3>
+          <p>Matching tiles join when they touch. Reach 2048 before the board fills.</p>
+        </div>
+      </section>
+
+      <div class="pill pill--center">
+        <button type="button" class="pill__main">New game</button>
+        <button type="button"><app-mock-icon name="undo" [size]="17" /> Undo</button>
+        <button type="button" aria-label="Sound"><app-mock-icon name="sound" [size]="17" /></button>
+      </div>
+    }
+  }
+</div>

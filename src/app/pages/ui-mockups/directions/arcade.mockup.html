@@ -1,0 +1,140 @@
+<div class="arcade">
+  <header class="bar">
+    <span class="logo"><span class="logo__b">B</span>BoreBro</span>
+    <nav class="bar__links" aria-label="Mockup navigation">
+      <a [class.is-on]="view === 'home'">Home</a>
+      <a [class.is-on]="view === 'tool'">Tools</a>
+      <a [class.is-on]="view === 'game'">Games</a>
+      <a>Chill</a>
+    </nav>
+    <button type="button" class="coin-btn"><app-mock-icon name="shuffle" [size]="16" /> Insert coin</button>
+  </header>
+
+  @switch (view) {
+    @case ('home') {
+      <section class="hero">
+        <div class="hero__copy">
+          <span class="sticker sticker--yellow">New · Color Sort</span>
+          <h1>BoreBro</h1>
+          <p class="hero__line">Press start on your break.</p>
+          <p class="hero__support">20 arcade-short games and 9 real tools. One-minute rounds, local high scores, zero sign-ups.</p>
+          <div class="hero__cta">
+            <button type="button" class="chunky chunky--yellow"><app-mock-icon name="play" [size]="18" /> Play today</button>
+            <button type="button" class="chunky">All games</button>
+          </div>
+        </div>
+
+        <div class="cab">
+          <div class="cab__marquee">Today’s high · {{ pad(stats.best) }}</div>
+          <div class="cab__screen">
+            <div class="mini-board">
+              @for (value of board; track $index) {
+                <span [attr.data-v]="value">{{ value || '' }}</span>
+              }
+            </div>
+          </div>
+          <div class="cab__deck">
+            <span class="joy"></span>
+            <span class="btn-dot btn-dot--a"></span>
+            <span class="btn-dot btn-dot--b"></span>
+          </div>
+          <span class="sticker sticker--coral cab__sticker">2048</span>
+        </div>
+      </section>
+
+      <section class="shelf">
+        <div class="shelf__head">
+          <h2>Pick a cabinet</h2>
+          <span class="sticker">43 inside</span>
+        </div>
+        <div class="cards">
+          @for (toy of cabinets; track toy.id; let i = $index) {
+            <article class="card" [style.--tilt]="(i % 2 === 0 ? -1 : 1) + 'deg'">
+              <span class="card__kind">{{ kindLabel(toy.kind) }}</span>
+              <app-toy-art [id]="toy.id" [size]="58" />
+              <strong>{{ toy.name }}</strong>
+              <span class="card__blurb">{{ toy.blurb }}</span>
+              <span class="card__time">{{ toy.minutes }} MIN</span>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    @case ('tool') {
+      <section class="work">
+        <div class="work__title">
+          <a class="back"><app-mock-icon name="back" [size]="16" /> Back</a>
+          <h1 class="h1-sm">Focus Timer</h1>
+          <span class="sticker sticker--yellow">Tool</span>
+        </div>
+
+        <div class="device">
+          <div class="lcd">
+            <span class="lcd__label">FOCUS · RD {{ timer.round }}/{{ timer.rounds }}</span>
+            <strong class="lcd__digits">{{ timer.display }}</strong>
+            <span class="lcd__bar"><i [style.width.%]="timer.remaining * 100"></i></span>
+          </div>
+
+          <div class="pads">
+            @for (mode of timer.modes; track mode; let first = $first) {
+              <button type="button" class="pad" [class.is-on]="first">{{ mode }}</button>
+            }
+          </div>
+
+          <div class="device__row">
+            <button type="button" class="chunky chunky--yellow chunky--xl">Pause</button>
+            <button type="button" class="chunky chunky--xl"><app-mock-icon name="reset" [size]="18" /> Reset</button>
+          </div>
+        </div>
+
+        <aside class="punch">
+          <p class="punch__title">Punch card · today</p>
+          <div class="punch__holes">
+            @for (done of punches; track $index) {
+              <i [class.is-done]="done"></i>
+            }
+          </div>
+          <p class="punch__note">5 rounds punched. 3 more for a full card.</p>
+        </aside>
+      </section>
+    }
+
+    @case ('game') {
+      <section class="cabinet">
+        <div class="cabinet__marquee">
+          <a class="back back--light"><app-mock-icon name="back" [size]="16" /></a>
+          <strong>2048</strong>
+          <span>Player 1</span>
+        </div>
+
+        <div class="leds">
+          <div class="led"><span>Score</span><strong>{{ pad(stats.score) }}</strong></div>
+          <div class="led"><span>Hi</span><strong>{{ pad(stats.best) }}</strong></div>
+          <div class="led"><span>Moves</span><strong>{{ pad(stats.moves, 4) }}</strong></div>
+        </div>
+
+        <div class="screen">
+          <div class="board">
+            @for (value of board; track $index) {
+              <span class="cell" [attr.data-v]="value">{{ value || '' }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="dpad">
+            <button type="button" aria-label="Up">↑</button>
+            <button type="button" aria-label="Left">←</button>
+            <button type="button" aria-label="Down">↓</button>
+            <button type="button" aria-label="Right">→</button>
+          </div>
+          <div class="controls__btns">
+            <button type="button" class="round round--yellow">New</button>
+            <button type="button" class="round round--coral">Undo</button>
+          </div>
+        </div>
+      </section>
+    }
+  }
+</div>

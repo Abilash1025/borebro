@@ -1,0 +1,64 @@
+@if (palette.isOpen()) {
+  <div class="backdrop" (click)="palette.close()" aria-hidden="true"></div>
+
+  <div class="dialog" role="dialog" aria-modal="true" aria-label="Search BoreBro">
+    <div class="field">
+      <app-icon name="search" [size]="19" />
+      <input
+        #input
+        type="text"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="true"
+        aria-controls="palette-list"
+        [attr.aria-activedescendant]="activeId()"
+        placeholder="Search tools, games, chill…"
+        autocomplete="off"
+        spellcheck="false"
+        [value]="query()"
+        (input)="onInput($event)"
+        (keydown)="onKeydown($event)"
+      />
+      <button type="button" class="esc bb-kbd" (click)="palette.close()" aria-label="Close search">Esc</button>
+    </div>
+
+    <div class="list" id="palette-list" role="listbox" #list>
+      @for (group of groups(); track group.label) {
+        <p class="group" role="presentation">{{ group.label }}</p>
+        @for (item of group.items; track item.id) {
+          <div
+            class="item"
+            role="option"
+            [id]="optionId(item)"
+            [class.is-active]="isActive(item)"
+            [attr.aria-selected]="isActive(item)"
+            (mouseenter)="setActive(item)"
+            (click)="run(item)"
+          >
+            @if (toyOf(item); as toy) {
+              <span class="item__art" [attr.data-kind]="toy.kind"><app-toy-art [id]="toy.id" [size]="24" /></span>
+            } @else {
+              <span class="item__art item__art--icon"><app-icon [name]="iconOf(item)" [size]="18" /></span>
+            }
+            <span class="item__text">
+              <strong>{{ item.label }}</strong>
+              <span>{{ item.detail }}</span>
+            </span>
+            <span class="item__enter"><app-icon name="enter" [size]="15" /></span>
+          </div>
+        }
+      } @empty {
+        <div class="empty">
+          <strong>No matches for “{{ query().trim() }}”</strong>
+          <span>Try a shorter word, or press Esc and browse the catalog.</span>
+        </div>
+      }
+    </div>
+
+    <footer class="foot">
+      <span><span class="bb-kbd">↑</span><span class="bb-kbd">↓</span> move</span>
+      <span><span class="bb-kbd">Enter</span> open</span>
+      <span><span class="bb-kbd">Esc</span> close</span>
+    </footer>
+  </div>
+}

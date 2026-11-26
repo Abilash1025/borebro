@@ -1,31 +1,44 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, inject } from '@angular/core';
 import { FUN_FACTS } from '../../data/facts';
+import { SoundService } from '../../core/sound.service';
+
+const SAVE_KEY = 'bb-facts';
 
 @Component({
   selector: 'app-fact-blast-toy',
   standalone: true,
   template: `
     <div class="toy-shell">
-      <div class="card" [class.flip]="flipping" (click)="blast()">
-        <div class="face front">
-          <p class="eyebrow">Weird fact</p>
+      <button type="button" class="card" [class.flip]="flipping" (click)="blast()">
+        <span class="face front">
+          <span class="eyebrow">Weird fact · {{ factIndex + 1 }}/{{ total }}</span>
           <h2>{{ fact }}</h2>
-          <span>Tap to blast another</span>
-        </div>
-        <div class="face back">
-          <p>Filed under</p>
+          <span class="cue">Tap card to blast another</span>
+        </span>
+        <span class="face back" aria-hidden="true">
+          <span class="eyebrow">Filed under</span>
           <h2>{{ tag }}</h2>
-        </div>
-      </div>
+        </span>
+      </button>
+
       <div class="toy-actions">
-        <button type="button" class="bb-btn" (click)="blast()">Blast</button>
-        <button type="button" class="bb-btn bb-btn--ghost" (click)="save()">Save</button>
+        <button type="button" class="bb-btn" (click)="blast()">Blast fact</button>
+        <button type="button" class="bb-btn bb-btn--ghost" (click)="save()">
+          {{ saved.includes(fact) ? 'Saved ✓' : 'Save fact' }}
+        </button>
       </div>
+
       @if (saved.length) {
         <div class="saved">
-          <p>Saved cabinet</p>
+          <div class="saved__head">
+            <p>Saved cabinet ({{ saved.length }})</p>
+            <button type="button" class="clear-link" (click)="clearSaved()">Clear</button>
+          </div>
           @for (item of saved; track item) {
-            <span>{{ item }}</span>
+            <div class="saved__item">
+              <span>{{ item }}</span>
+              <button type="button" class="remove" aria-label="Remove saved fact" (click)="remove(item)">×</button>
+            </div>
           }
         </div>
       }
@@ -35,11 +48,21 @@ import { FUN_FACTS } from '../../data/facts';
     `
       .card {
         position: relative;
+        width: 100%;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        text-align: left;
         min-height: min(42vh, 240px);
         transform-style: preserve-3d;
-        transition: transform 480ms var(--bb-ease);
+        transition: transform 420ms var(--bb-ease);
         cursor: pointer;
         touch-action: manipulation;
+      }
+      .card:focus-visible {
+        outline: none;
+        box-shadow: var(--bb-focus);
+        border-radius: var(--bb-radius);
       }
       .card.flip {
         transform: rotateY(180deg);
@@ -63,8 +86,7 @@ import { FUN_FACTS } from '../../data/facts';
         color: var(--bb-white);
       }
       .eyebrow,
-      .face span,
-      .back p {
+      .cue {
         margin: 0;
         font-size: 0.72rem;
         letter-spacing: 0.12em;
@@ -74,12 +96,12 @@ import { FUN_FACTS } from '../../data/facts';
       }
       h2 {
         margin: 0;
-        font-size: clamp(1.35rem, 3vw, 1.85rem);
-        max-width: 28ch;
+        font-size: clamp(1.3rem, 3vw, 1.8rem);
+        max-width: 32ch;
       }
       @media (max-width: 640px) {
         .card {
-          min-height: 200px;
+          min-height: 205px;
         }
         .face {
           padding: 1.1rem;
@@ -93,7 +115,12 @@ import { FUN_FACTS } from '../../data/facts';
         display: grid;
         gap: 0.45rem;
       }
-      .saved p {
+      .saved__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .saved__head p {
         margin: 0;
         font-size: 0.72rem;
         letter-spacing: 0.12em;
@@ -101,33 +128,99 @@ import { FUN_FACTS } from '../../data/facts';
         color: var(--bb-muted);
         font-weight: 650;
       }
-      .saved span {
-        padding: 0.55rem 0.7rem;
+      .clear-link {
+        border: 0;
+        background: transparent;
+        color: var(--bb-muted);
+        font-size: 0.78rem;
+        font-weight: 650;
+        cursor: pointer;
+      }
+      .saved__item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        padding: 0.55rem 0.75rem;
         border: 1px solid var(--bb-line);
+        border-radius: 12px;
         background: var(--bb-white);
         font-size: 0.9rem;
+      }
+      .remove {
+        border: 0;
+        background: transparent;
+        color: var(--bb-muted);
+        font-size: 1.15rem;
+        line-height: 1;
+        cursor: pointer;
       }
     `,
   ],
 })
-export class FactBlastToy {
-  fact = FUN_FACTS[0];
+export class FactBlastToy implements OnDestroy {
+  private readonly sound = inject(SoundService);
+  readonly total = FUN_FACTS.length;
+  factIndex = Math.floor(Math.random() * FUN_FACTS.length);
+  fact = FUN_FACTS[this.factIndex]!;
   tag = 'Natural absurdity';
   flipping = false;
-  saved: string[] = JSON.parse(localStorage.getItem('bb-facts') ?? '[]');
-  private readonly tags = ['Natural absurdity', 'Office mythology', 'Soft science', 'Unhelpful truth'];
+  saved: string[] = this.loadSaved();
+  private flipTimer?: ReturnType<typeof setTimeout>;
+  private readonly tags = ['Natural absurdity', 'Office mythology', 'Soft science', 'Unhelpful truth', 'Strange history'];
+
+  ngOnDestroy(): void {
+    if (this.flipTimer) clearTimeout(this.flipTimer);
+  }
 
   blast(): void {
+    if (this.flipping) return;
     this.flipping = true;
-    window.setTimeout(() => {
-      this.fact = FUN_FACTS[Math.floor(Math.random() * FUN_FACTS.length)];
-      this.tag = this.tags[Math.floor(Math.random() * this.tags.length)];
+    this.sound.click();
+    this.flipTimer = setTimeout(() => {
+      let next = Math.floor(Math.random() * FUN_FACTS.length);
+      if (next === this.factIndex && FUN_FACTS.length > 1) {
+        next = (next + 1 + Math.floor(Math.random() * (FUN_FACTS.length - 1))) % FUN_FACTS.length;
+      }
+      this.factIndex = next;
+      this.fact = FUN_FACTS[next]!;
+      this.tag = this.tags[Math.floor(Math.random() * this.tags.length)]!;
       this.flipping = false;
-    }, 240);
+    }, 220);
   }
 
   save(): void {
-    this.saved = [this.fact, ...this.saved.filter((item) => item !== this.fact)].slice(0, 5);
-    localStorage.setItem('bb-facts', JSON.stringify(this.saved));
+    this.saved = [this.fact, ...this.saved.filter((item) => item !== this.fact)].slice(0, 8);
+    this.persistSaved();
+    this.sound.good();
+  }
+
+  remove(item: string): void {
+    this.saved = this.saved.filter((entry) => entry !== item);
+    this.persistSaved();
+  }
+
+  clearSaved(): void {
+    this.saved = [];
+    this.persistSaved();
+  }
+
+  private persistSaved(): void {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(this.saved));
+    } catch (error) {
+      console.warn('[BoreBro] Could not persist saved facts.', error);
+    }
+  }
+
+  private loadSaved(): string[] {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+    } catch (error) {
+      console.warn('[BoreBro] Could not load saved facts.', error);
+      return [];
+    }
   }
 }

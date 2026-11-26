@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild, inject } from '@angular/core';
 import { ProgressService } from '../../core/progress.service';
+import { SoundService } from '../../core/sound.service';
 import { GameOverlayComponent } from '../../shared/game-overlay/game-overlay.component';
 import { isTypingTarget } from '../../shared/swipe.directive';
 
@@ -16,6 +17,7 @@ interface Brick {
   w: number;
   h: number;
   hp: number;
+  maxHp: number;
   alive: boolean;
 }
 
@@ -108,8 +110,10 @@ export class BrickBreakerToy implements AfterViewInit, OnDestroy {
   @ViewChild('canvas') canvasRef!: ElementRef<HTMLCanvasElement>;
 
   private readonly progress = inject(ProgressService);
+  private readonly sound = inject(SoundService);
   private ctx?: CanvasRenderingContext2D | null;
   private raf = 0;
+  private lastFrame = 0;
   private width = 800;
   private height = 600;
   private paddle = { x: 340, y: 560, w: 120, h: 14 };
@@ -130,7 +134,8 @@ export class BrickBreakerToy implements AfterViewInit, OnDestroy {
     this.resize();
     this.buildBricks();
     this.draw();
-    this.loop();
+    this.lastFrame = performance.now();
+    this.raf = requestAnimationFrame(this.loop);
   }
 
   ngOnDestroy(): void {
@@ -148,7 +153,10 @@ export class BrickBreakerToy implements AfterViewInit, OnDestroy {
   }
 
   resume(): void {
-    if (this.phase === 'paused') this.phase = 'playing';
+    if (this.phase === 'paused') {
+      this.lastFrame = performance.now();
+      this.phase = 'playing';
+    }
   }
 
   reset(): void {
@@ -173,13 +181,14 @@ export class BrickBreakerToy implements AfterViewInit, OnDestroy {
   launch(): void {
     if (this.phase !== 'playing' || !this.ball.stuck) return;
     this.ball.stuck = false;
-    const speed = 5.2 + Math.min(this.level - 1, 4) * 0.35;
-    this.ball.vx = (Math.random() > 0.5 ? 1 : -1) * speed * 0.75;
+    const speed = 5.4 + Math.min(this.level - 1, 5) * 0.4;
+    this.ball.vx = (Math.random() > 0.5 ? 1 : -1) * speed * 0.72;
     this.ball.vy = -speed;
+    this.sound.click();
   }
 
   onPointer(event: PointerEvent): void {
-    if (this.phase === 'ready') return;
+    if (this.phase !== 'playing') return;
     const canvas = this.canvasRef.nativeElement;
     const rect = canvas.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width) * this.width;
@@ -213,16 +222,18 @@ export class BrickBreakerToy implements AfterViewInit, OnDestroy {
     this.resize();
   }
 
-  private loop = (): void => {
+  private loop = (now: number): void => {
     this.raf = requestAnimationFrame(this.loop);
-    this.tick();
+    const dt = Math.min(2.2, Math.max(0.25, (now - this.lastFrame) / 16.667));
+    this.lastFrame = now;
+    this.tick(dt);
     this.draw();
   };
 
-  private tick(): void {
+  private tick(dt: number): void {
     if (this.phase !== 'playing') return;
 
-    const step = 8;
+    const step = 8.5 * dt;
     if (this.keys.has('ArrowLeft') || this.keys.has('a') || this.keys.has('A')) {
       this.movePaddle(this.paddle.x - step);
     }
@@ -235,19 +246,22 @@ export class BrickBreakerToy implements AfterViewInit, OnDestroy {
       return;
     }
 
-    this.ball.x += this.ball.vx;
-    this.ball.y += this.ball.vy;
+    this.ball.x += this.ball.vx * dt;
+    this.ball.y += this.ball.vy * dt;
 
     if (this.ball.x - this.ball.r <= 0) {
       this.ball.x = this.ball.r;
       this.ball.vx = Math.abs(this.ball.vx);
+      this.sound.note(340, 'sine', 0.04, 0.02);
     } else if (this.ball.x + this.ball.r >= this.width) {
       this.ball.x = this.width - this.ball.r;
       this.ball.vx = -Math.abs(this.ball.vx);
+      this.sound.note(340, 'sine', 0.04, 0.02);
     }
     if (this.ball.y - this.ball.r <= 0) {
       this.ball.y = this.ball.r;
       this.ball.vy = Math.abs(this.ball.vy);
+      this.sound.note(380, 'sine', 0.04, 0.02);
     }
 
     if (
@@ -258,9 +272,12 @@ export class BrickBreakerToy implements AfterViewInit, OnDestroy {
       this.ball.x <= this.paddle.x + this.paddle.w
     ) {
       const hit = (this.ball.x - (this.paddle.x + this.paddle.w / 2)) / (this.paddle.w / 2);
-      this.ball.vy = -Math.abs(this.ball.vy);
-      this.ball.vx = hit * (5.5 + this.level * 0.2);
+      const speed = Math.hypot(this.ball.vx, this.ball.vy);
+      const angle = hit * 1.1;
+      this.ball.vx = Math.sin(angle) * speed;
+      this.ball.vy = -Math.max(3.6, Math.cos(angle) * speed);
       this.ball.y = this.paddle.y - this.ball.r;
+      this.sound.note(440, 'triangle', 0.06, 0.03);
     }
 
     for (const brick of this.bricks) {
@@ -275,9 +292,11 @@ export class BrickBreakerToy implements AfterViewInit, OnDestroy {
         if (brick.hp <= 0) {
           brick.alive = false;
           this.score += 10 * this.level;
+          this.sound.pop(580);
           this.saveBest();
         } else {
           this.score += 4;
+          this.sound.note(480, 'triangle', 0.05, 0.025);
         }
         const overlapX = Math.min(this.ball.x + this.ball.r - brick.x, brick.x + brick.w - (this.ball.x - this.ball.r));
         const overlapY = Math.min(this.ball.y + this.ball.r - brick.y, brick.y + brick.h - (this.ball.y - this.ball.r));
@@ -290,11 +309,13 @@ export class BrickBreakerToy implements AfterViewInit, OnDestroy {
     if (this.bricks.every((brick) => !brick.alive)) {
       this.phase = 'won';
       this.saveBest();
+      this.sound.chime();
       return;
     }
 
     if (this.ball.y - this.ball.r > this.height) {
       this.lives -= 1;
+      this.sound.bad();
       if (this.lives <= 0) {
         this.phase = 'over';
         this.saveBest();
@@ -333,12 +354,14 @@ export class BrickBreakerToy implements AfterViewInit, OnDestroy {
     this.bricks = [];
     for (let row = 0; row < ROWS; row++) {
       for (let col = 0; col < COLS; col++) {
+        const maxHp = row < 2 ? 2 : 1;
         this.bricks.push({
           x: side + col * (w + gap),
           y: top + row * (h + gap),
           w,
           h,
-          hp: row < 2 ? 2 : 1,
+          hp: maxHp,
+          maxHp,
           alive: true,
         });
       }
@@ -364,23 +387,18 @@ export class BrickBreakerToy implements AfterViewInit, OnDestroy {
 
     for (const brick of this.bricks) {
       if (!brick.alive) continue;
-      ctx.fillStyle = brick.hp > 1 ? '#fffcf6' : '#d9e2ef';
+      ctx.fillStyle = brick.hp > 1 ? '#ffffff' : brick.maxHp > 1 ? '#93c5fd' : '#d9e2ef';
       ctx.beginPath();
       ctx.roundRect(brick.x, brick.y, brick.w, brick.h, 6);
       ctx.fill();
-      if (brick.hp > 1) {
-        ctx.strokeStyle = 'rgba(11, 31, 58, 0.25)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
     }
 
-    ctx.fillStyle = '#fbf7ef';
+    ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.roundRect(this.paddle.x, this.paddle.y, this.paddle.w, this.paddle.h, 8);
     ctx.fill();
 
-    ctx.fillStyle = '#efe9dc';
+    ctx.fillStyle = '#fbbf24';
     ctx.beginPath();
     ctx.arc(this.ball.x, this.ball.y, this.ball.r, 0, Math.PI * 2);
     ctx.fill();

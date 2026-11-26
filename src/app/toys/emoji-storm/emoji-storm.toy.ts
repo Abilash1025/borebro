@@ -7,7 +7,14 @@ interface Drop {
   vy: number;
   glyph: string;
   size: number;
+  rot: number;
 }
+
+const THEMES: Record<'geo' | 'celestial' | 'desk', string[]> = {
+  geo: ['★', '●', '▲', '✦', '◌', '■', '✧', '◆'],
+  celestial: ['✦', '☾', '☀', '★', '✧', '☄', '⋆'],
+  desk: ['☕', '⌘', '✎', '★', '⚡', '♫'],
+};
 
 @Component({
   selector: 'app-emoji-storm-toy',
@@ -20,17 +27,21 @@ interface Drop {
           <div class="toy-stat"><span>Active</span><strong>{{ drops.length }}</strong></div>
         </div>
         <div class="toy-actions">
-          <button type="button" class="bb-btn bb-btn--ghost" (click)="clear()">Clear sky</button>
+          <button type="button" class="bb-chip" [class.bb-chip--active]="theme === 'geo'" (click)="theme = 'geo'">Shapes</button>
+          <button type="button" class="bb-chip" [class.bb-chip--active]="theme === 'celestial'" (click)="theme = 'celestial'">Sky</button>
+          <button type="button" class="bb-chip" [class.bb-chip--active]="theme === 'desk'" (click)="theme = 'desk'">Desk</button>
+          <button type="button" class="bb-btn bb-btn--ghost" (click)="clear()">Clear</button>
         </div>
       </div>
       <div class="stage" (pointerdown)="rain($event)">
-        <p class="hint">Tap to seed gravity glyphs</p>
+        <p class="hint">Tap anywhere to seed gravity glyphs</p>
         @for (drop of drops; track drop.id) {
           <span
             class="drop"
             [style.left.%]="drop.x"
             [style.top.%]="drop.y"
             [style.font-size.px]="drop.size"
+            [style.transform]="'translate(-50%, -50%) rotate(' + drop.rot + 'deg)'"
             >{{ drop.glyph }}</span
           >
         }
@@ -53,14 +64,17 @@ interface Drop {
         overflow: hidden;
         cursor: pointer;
         touch-action: manipulation;
+        box-shadow: var(--bb-shadow-soft);
       }
       .hint {
         position: absolute;
         margin: 0.85rem;
+        left: 0.85rem;
         right: 0.85rem;
         z-index: 1;
         color: var(--bb-muted);
         font-weight: 550;
+        pointer-events: none;
       }
       @media (max-width: 640px) {
         .stage {
@@ -70,7 +84,7 @@ interface Drop {
       }
       .drop {
         position: absolute;
-        transform: translate(-50%, -50%);
+        color: var(--bb-navy);
         pointer-events: none;
         user-select: none;
       }
@@ -79,13 +93,20 @@ interface Drop {
 })
 export class EmojiStormToy implements OnDestroy {
   private nextId = 1;
-  private timer?: number;
+  private raf = 0;
+  private last = performance.now();
   drops: Drop[] = [];
   power = 1;
-  private readonly glyphs = ['★', '●', '▲', '✦', '◌', '■', '✧', '◆'];
+  theme: 'geo' | 'celestial' | 'desk' = 'geo';
 
   constructor() {
-    this.timer = window.setInterval(() => this.tick(), 32);
+    const loop = (now: number) => {
+      const dt = Math.min(2.2, Math.max(0.25, (now - this.last) / 30));
+      this.last = now;
+      this.tick(dt);
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
   }
 
   rain(event: PointerEvent): void {
@@ -93,14 +114,16 @@ export class EmojiStormToy implements OnDestroy {
     const rect = target.getBoundingClientRect();
     const baseX = ((event.clientX - rect.left) / rect.width) * 100;
     const baseY = ((event.clientY - rect.top) / rect.height) * 100;
+    const pool = THEMES[this.theme];
     const count = 6 + this.power;
     const burst = Array.from({ length: count }, () => ({
       id: this.nextId++,
       x: baseX + Math.random() * 16 - 8,
       y: baseY + Math.random() * 10 - 5,
       vy: 0.4 + Math.random() * 0.9,
-      glyph: this.glyphs[Math.floor(Math.random() * this.glyphs.length)],
+      glyph: pool[Math.floor(Math.random() * pool.length)]!,
       size: 18 + Math.random() * 26,
+      rot: Math.floor(Math.random() * 40 - 20),
     }));
     this.drops = [...this.drops, ...burst].slice(-90);
     this.power = Math.min(8, this.power + 1);
@@ -112,12 +135,13 @@ export class EmojiStormToy implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.timer) clearInterval(this.timer);
+    cancelAnimationFrame(this.raf);
   }
 
-  private tick(): void {
+  private tick(dt: number): void {
+    if (!this.drops.length) return;
     this.drops = this.drops
-      .map((drop) => ({ ...drop, y: drop.y + drop.vy, vy: drop.vy + 0.03 }))
+      .map((drop) => ({ ...drop, y: drop.y + drop.vy * dt, vy: drop.vy + 0.03 * dt, rot: drop.rot + 0.6 * dt }))
       .filter((drop) => drop.y < 110);
   }
 }

@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { SoundService } from '../../core/sound.service';
 
 interface Blob {
   id: number;
@@ -6,7 +7,16 @@ interface Blob {
   y: number;
   size: number;
   tone: number;
+  color: string;
 }
+
+const INK_SWATCHES = [
+  { name: 'Navy', hex: '#0b1f3a' },
+  { name: 'Cobalt', hex: '#1d4ed8' },
+  { name: 'Forest', hex: '#15803d' },
+  { name: 'Amber', hex: '#b45309' },
+  { name: 'Crimson', hex: '#be123c' },
+];
 
 @Component({
   selector: 'app-color-spill-toy',
@@ -14,7 +24,19 @@ interface Blob {
   template: `
     <div class="toy-shell">
       <div class="toy-hud">
-        <p class="toy-hint">{{ blobs.length }} ink blots · seed {{ seed }}</p>
+        <div class="swatches" role="group" aria-label="Ink colors">
+          @for (swatch of swatches; track swatch.hex) {
+            <button
+              type="button"
+              class="swatch"
+              [class.on]="color === swatch.hex"
+              [style.background]="swatch.hex"
+              [attr.aria-label]="swatch.name"
+              (click)="color = swatch.hex"
+            ></button>
+          }
+          <span class="toy-hint count">{{ blobs.length }} blots</span>
+        </div>
         <div class="toy-actions">
           <button type="button" class="bb-btn bb-btn--ghost" (click)="undo()" [disabled]="!history.length">Undo</button>
           <button type="button" class="bb-btn bb-btn--ghost" (click)="clear()">Clear</button>
@@ -28,7 +50,8 @@ interface Blob {
             [style.top.%]="blob.y"
             [style.width.px]="blob.size"
             [style.height.px]="blob.size"
-            [style.opacity]="0.18 + blob.tone * 0.55"
+            [style.background]="blob.color"
+            [style.opacity]="0.22 + blob.tone * 0.48"
           ></span>
         }
       </div>
@@ -36,6 +59,27 @@ interface Blob {
   `,
   styles: [
     `
+      .swatches {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+      }
+      .swatch {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+      }
+      .swatch.on {
+        transform: scale(1.16);
+        box-shadow: 0 0 0 2px var(--bb-navy);
+      }
+      .count {
+        margin-left: 0.35rem;
+      }
       .stage {
         position: relative;
         min-height: min(52vh, 420px);
@@ -46,6 +90,7 @@ interface Blob {
         overflow: hidden;
         cursor: crosshair;
         touch-action: manipulation;
+        box-shadow: var(--bb-shadow-soft);
       }
       @media (max-width: 640px) {
         .stage {
@@ -57,7 +102,6 @@ interface Blob {
         position: absolute;
         border-radius: 42% 58% 60% 40%;
         transform: translate(-50%, -50%);
-        background: var(--bb-navy);
         mix-blend-mode: multiply;
         pointer-events: none;
         animation: bb-pop-in 280ms var(--bb-ease) both;
@@ -66,10 +110,12 @@ interface Blob {
   ],
 })
 export class ColorSpillToy {
+  private readonly sound = inject(SoundService);
+  readonly swatches = INK_SWATCHES;
+  color = INK_SWATCHES[0]!.hex;
   private nextId = 1;
   blobs: Blob[] = [];
   history: Blob[][] = [];
-  seed = Math.floor(Math.random() * 90) + 10;
 
   spill(event: PointerEvent): void {
     this.history = [...this.history, this.blobs].slice(-25);
@@ -83,8 +129,10 @@ export class ColorSpillToy {
       y: y + (Math.random() * 10 - 5),
       size: 36 + Math.random() * 110,
       tone: Math.random(),
+      color: this.color,
     }));
     this.blobs = [...this.blobs, ...burst];
+    this.sound.pop(360 + Math.random() * 140);
   }
 
   undo(): void {

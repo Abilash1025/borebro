@@ -1,0 +1,109 @@
+<section class="page">
+  <div class="bb-container">
+    <header class="intro">
+      <a class="back" routerLink="/">← Back to BoreBro</a>
+      <p class="eyebrow">Design directions · live site unchanged</p>
+      <h1>Five ways BoreBro could look</h1>
+      <p class="lead">
+        Each direction covers the home page and the inside of a tool and a game. Switch views and devices, then
+        reply with a code (M1–M5), or mix and match, for example "M1 shell with the M5 game stage".
+      </p>
+    </header>
+
+    <div class="picker" role="tablist" aria-label="Design direction">
+      @for (d of directions; track d.key) {
+        <button
+          type="button"
+          role="tab"
+          class="pick"
+          [class.is-on]="d.key === directionKey()"
+          [attr.aria-selected]="d.key === directionKey()"
+          (click)="directionKey.set(d.key)"
+        >
+          <span class="pick__code">{{ d.code }}</span>
+          <strong>{{ d.name }}</strong>
+          <span class="pick__swatches" aria-hidden="true">
+            @for (color of d.swatches; track color) {
+              <i [style.background]="color"></i>
+            }
+          </span>
+        </button>
+      }
+    </div>
+
+    <div class="brief">
+      <div>
+        <p class="brief__title">{{ direction().code }} · {{ direction().name }}</p>
+        <p class="brief__pitch">{{ direction().pitch }}</p>
+      </div>
+      <p class="brief__type">Type: {{ direction().type }}</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="seg" role="tablist" aria-label="Screen">
+        @for (v of views; track v.key) {
+          <button
+            type="button"
+            role="tab"
+            [class.is-on]="v.key === view()"
+            [attr.aria-selected]="v.key === view()"
+            (click)="view.set(v.key)"
+          >
+            {{ v.label }}
+          </button>
+        }
+      </div>
+      <div class="seg" role="tablist" aria-label="Device">
+        @for (d of devices; track d.key) {
+          <button
+            type="button"
+            role="tab"
+            [class.is-on]="d.key === device()"
+            [attr.aria-selected]="d.key === device()"
+            (click)="device.set(d.key)"
+          >
+            {{ d.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="viewport" #viewport [style.height.px]="scaledHeight()">
+      <div
+        class="frame"
+        #frame
+        [class.frame--mobile]="device() === 'mobile'"
+        [style.width.px]="frameWidth()"
+        [style.transform]="'scale(' + scale() + ')'"
+      >
+        <div class="frame__chrome" aria-hidden="true">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="url">{{ frameUrl() }}</span>
+        </div>
+        <div class="frame__body">
+          @switch (directionKey()) {
+            @case ('desk-os') { <app-mock-desk-os [view]="view()" /> }
+            @case ('quiet-studio') { <app-mock-quiet-studio [view]="view()" /> }
+            @case ('bento') { <app-mock-bento [view]="view()" /> }
+            @case ('arcade') { <app-mock-arcade [view]="view()" /> }
+            @case ('console') { <app-mock-console [view]="view()" /> }
+          }
+        </div>
+      </div>
+    </div>
+    @if (scale() < 1) {
+      <p class="scale-note">Previewing the {{ frameWidth() }}px design at {{ scalePercent() }}% to fit your window.</p>
+    }
+
+    <section class="audit">
+      <h2>What the current UI needs, whichever direction wins</h2>
+      <ol>
+        <li><strong>Tool and game first.</strong> The play page title card and info banner push the actual tool below the fold. Every direction puts the stage in the first viewport.</li>
+        <li><strong>Real icons.</strong> The side rail uses text glyphs (⌘ ▶ ○ ▦ ✦). All five use one consistent SVG icon set.</li>
+        <li><strong>Clear hierarchy on home.</strong> Today it is many equal-weight rails. Each direction leads with one hero, then one clear "continue / today" slot.</li>
+        <li><strong>Visible game state.</strong> Score, best, moves, round and streak live in a HUD, not scattered text.</li>
+        <li><strong>Copy cleanup.</strong> The hero still says "cream panel" after the switch to white.</li>
+      </ol>
+    </section>
+  </div>
+</section>

@@ -112,7 +112,7 @@ type DockSection = 'tools' | 'games' | 'chill' | null;
         place-items: center;
         border-radius: 18px;
         overflow: hidden;
-        background: rgba(255, 252, 246, 0.08);
+        background: rgba(255, 255, 255, 0.08);
       }
 
       .dock__nav {
@@ -131,7 +131,7 @@ type DockSection = 'tools' | 'games' | 'chill' | null;
         border: 0;
         border-radius: 16px;
         background: transparent;
-        color: rgba(255, 252, 246, 0.78);
+        color: rgba(255, 255, 255, 0.78);
         cursor: pointer;
         font: inherit;
         text-decoration: none;
@@ -151,8 +151,8 @@ type DockSection = 'tools' | 'games' | 'chill' | null;
 
       .dock__tab:hover,
       .dock__tab.on {
-        background: rgba(255, 252, 246, 0.12);
-        color: #fffcf6;
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
       }
 
       .dock__backdrop {
@@ -265,13 +265,13 @@ type DockSection = 'tools' | 'games' | 'chill' | null;
       }
 
       .dock__item[data-kind='tool'] {
-        background: linear-gradient(135deg, #f4f7ff, #fffcf6);
+        background: linear-gradient(135deg, #f4f7ff, #ffffff);
       }
       .dock__item[data-kind='game'] {
-        background: linear-gradient(135deg, #f0f8f3, #fffcf6);
+        background: linear-gradient(135deg, #f0f8f3, #ffffff);
       }
       .dock__item[data-kind='chill'] {
-        background: linear-gradient(135deg, #fff5ec, #fffcf6);
+        background: linear-gradient(135deg, #fff5ec, #ffffff);
       }
 
       .dock__item-copy {

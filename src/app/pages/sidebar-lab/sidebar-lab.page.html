@@ -1,0 +1,65 @@
+<div class="lab">
+  <header class="lab__head">
+    <p class="bb-eyebrow">Sidebar lab · dev only</p>
+    <h1>Five elevated sidebars</h1>
+    <p>
+      Each window shows one sidebar next to placeholder page content, with Home active and the same four pins.
+      Hover the items and pins. On phones the sidebar stays hidden (the bottom tab bar is used), so these are desktop designs.
+    </p>
+    <nav class="lab__jump" aria-label="Directions">
+      @for (d of directions; track d.id) {
+        <a class="bb-chip" routerLink="/sidebar-lab" [fragment]="d.id">{{ d.code }} · {{ d.name }}</a>
+      }
+    </nav>
+  </header>
+
+  @for (d of directions; track d.id) {
+    <section class="dir" [id]="d.id">
+      <div class="dir__head">
+        <span class="dir__code">{{ d.code }}</span>
+        <h2>{{ d.name }}</h2>
+        <p>{{ d.idea }}</p>
+        <span class="dir__canvas">{{ d.canvas }}</span>
+      </div>
+
+      <div class="frame-scroll">
+        <div class="frame" [attr.data-canvas]="d.id">
+          @switch (d.id) {
+            @case ('s1') {
+              <app-sb-floating />
+            }
+            @case ('s2') {
+              <app-sb-stack />
+            }
+            @case ('s3') {
+              <app-sb-navy />
+            }
+            @case ('s4') {
+              <app-sb-rail />
+            }
+            @case ('s5') {
+              <app-sb-glass />
+            }
+          }
+          <ng-container *ngTemplateOutlet="ghost" />
+        </div>
+      </div>
+    </section>
+  }
+</div>
+
+<ng-template #ghost>
+  <div class="ghost" aria-hidden="true">
+    <div class="ghost__top">
+      <span class="ghost__search"></span>
+      <span class="ghost__btn"></span>
+    </div>
+    <span class="ghost__line ghost__line--title"></span>
+    <span class="ghost__line"></span>
+    <div class="ghost__grid">
+      @for (c of ghostCards; track $index) {
+        <span class="ghost__card"><i></i><b></b><b></b></span>
+      }
+    </div>
+  </div>
+</ng-template>

@@ -149,7 +149,7 @@ export class SnakeToy implements AfterViewInit, OnDestroy {
   private tickMs = SPEED_MS.normal;
   private ctx: CanvasRenderingContext2D | null = null;
   private resizeObserver?: ResizeObserver;
-  private colors = { navy: '#0b1f3a', soft: '#d9e2ef', panel: '#fbf7ef', dot: 'rgba(11,31,58,0.08)' };
+  private colors = { navy: '#0b1f3a', soft: '#d9e2ef', panel: '#ffffff', dot: 'rgba(11,31,58,0.08)' };
 
   ngAfterViewInit(): void {
     const canvas = this.canvasRef.nativeElement;

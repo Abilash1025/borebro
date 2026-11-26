@@ -1,8 +1,17 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
+import { ProgressService } from '../../core/progress.service';
+import { SoundService } from '../../core/sound.service';
+import { GameOverlayComponent } from '../../shared/game-overlay/game-overlay.component';
+import { SwipeDirection, SwipeDirective, isTypingTarget } from '../../shared/swipe.directive';
+
+const TOY_ID = 'maze-minute';
+
+type MazeSize = 11 | 13 | 17;
 
 @Component({
   selector: 'app-maze-minute-toy',
   standalone: true,
+  imports: [GameOverlayComponent, SwipeDirective],
   template: `
     <div class="toy-shell game">
       <div class="toy-hud toy-hud--grid">
@@ -10,18 +19,48 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
         <div class="toy-stat"><span>Moves</span><strong>{{ moves }}</strong></div>
         <div class="toy-stat"><span>Best</span><strong>{{ best === null ? '—' : best + 's' }}</strong></div>
       </div>
-      <p class="toy-hint" aria-live="polite">{{ status }}</p>
 
-      <div class="maze" [style.grid-template-columns]="'repeat(' + size + ', 1fr)'" role="img" aria-label="Maze">
-        @for (cell of cells; track $index; let i = $index) {
-          <div
-            class="cell"
-            [class.wall]="cell === 1"
-            [class.goal]="i === goal"
-            [class.player]="i === player"
-            [class.trail]="trail.has(i) && i !== player"
-            [class.fog]="fogEnabled && !visible.has(i) && cell !== 1"
-          ></div>
+      <div class="controls-bar">
+        <div class="size-tabs" role="group" aria-label="Maze size">
+          <button type="button" class="bb-chip" [class.bb-chip--active]="size === 11" (click)="setSize(11)">Quick 11</button>
+          <button type="button" class="bb-chip" [class.bb-chip--active]="size === 13" (click)="setSize(13)">Classic 13</button>
+          <button type="button" class="bb-chip" [class.bb-chip--active]="size === 17" (click)="setSize(17)">Deep 17</button>
+        </div>
+        <button type="button" class="bb-btn bb-btn--ghost" (click)="fogEnabled = !fogEnabled; refreshVision()">
+          {{ fogEnabled ? 'Fog on' : 'Fog off' }}
+        </button>
+      </div>
+
+      <div class="maze-wrap">
+        <div
+          class="maze"
+          appSwipe
+          (appSwipe)="onSwipe($event)"
+          [style.grid-template-columns]="'repeat(' + size + ', 1fr)'"
+          role="img"
+          aria-label="Maze"
+        >
+          @for (cell of cells; track $index; let i = $index) {
+            <div
+              class="cell"
+              [class.wall]="cell === 1"
+              [class.goal]="i === goal"
+              [class.player]="i === player"
+              [class.trail]="trail.has(i) && i !== player"
+              [class.fog]="fogEnabled && !visible.has(i) && cell !== 1"
+            ></div>
+          }
+        </div>
+
+        @if (won || timeLeft <= 0) {
+          <app-game-overlay
+            [eyebrow]="won ? 'Escaped' : 'Time up'"
+            [title]="won ? elapsed + 's' : 'Trapped'"
+            [detail]="won ? 'Reached exit in ' + moves + ' moves.' : 'The maze stays undefeated.'"
+            [record]="newRecord"
+          >
+            <button type="button" class="bb-btn" (click)="reset()">New maze</button>
+          </app-game-overlay>
         }
       </div>
 
@@ -33,12 +72,10 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
           <button type="button" class="bb-btn bb-btn--ghost down" aria-label="Down" (click)="move(0, 1)">▼</button>
         </div>
         <div class="toy-actions">
-          <button type="button" class="bb-btn bb-btn--ghost" (click)="fogEnabled = !fogEnabled; refreshVision()">
-            {{ fogEnabled ? 'Fog on' : 'Fog off' }}
-          </button>
           <button type="button" class="bb-btn" (click)="reset()">New maze</button>
         </div>
       </div>
+      <p class="toy-hint" aria-live="polite">{{ status }}</p>
     </div>
   `,
   styles: [
@@ -46,6 +83,25 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
       .game {
         max-width: 480px;
         margin-inline: auto;
+      }
+      .controls-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .size-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+      .maze-wrap {
+        position: relative;
+        width: 100%;
+        max-width: min(460px, 100%);
+        margin-inline: auto;
+        border-radius: 20px;
       }
       .maze {
         display: grid;
@@ -55,9 +111,7 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
         border-radius: 20px;
         background: var(--bb-bg-deep);
         box-shadow: var(--bb-shadow-soft);
-        width: 100%;
-        max-width: min(460px, 100%);
-        margin-inline: auto;
+        touch-action: none;
       }
       .cell {
         aspect-ratio: 1;
@@ -72,7 +126,7 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
         box-shadow: inset 0 0 0 2px var(--bb-success);
       }
       .player {
-        background: var(--bb-ink-soft);
+        background: var(--bb-accent);
         box-shadow: inset 0 0 0 2px var(--bb-navy);
       }
       .trail {
@@ -124,18 +178,23 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
   ],
 })
 export class MazeMinuteToy implements OnInit, OnDestroy {
-  readonly size = 13;
+  private readonly progress = inject(ProgressService);
+  private readonly sound = inject(SoundService);
+
+  size: MazeSize = 13;
   cells: number[] = [];
   player = 0;
   goal = 0;
   timeLeft = 60;
+  elapsed = 0;
   moves = 0;
   won = false;
+  newRecord = false;
   fogEnabled = true;
-  status = 'Reach the marked square.';
+  status = 'Reach the green exit square using arrows, WASD, or swipe.';
   trail = new Set<number>();
   visible = new Set<number>();
-  best: number | null = Number(localStorage.getItem('bb-maze-best') || '') || null;
+  best: number | null = this.progress.getBest(TOY_ID, { label: 'Best time', better: 'low', unit: 's', legacyKey: 'bb-maze-best' });
   private timer?: ReturnType<typeof setInterval>;
   private startedAt = 0;
 
@@ -147,13 +206,25 @@ export class MazeMinuteToy implements OnInit, OnDestroy {
     this.clearTimer();
   }
 
+  setSize(next: MazeSize): void {
+    if (this.size === next) return;
+    this.size = next;
+    this.best =
+      next === 13
+        ? this.progress.getBest(TOY_ID, { label: 'Best time', better: 'low', unit: 's', legacyKey: 'bb-maze-best' })
+        : this.progress.getBest(`${TOY_ID}:${next}`);
+    this.reset();
+  }
+
   reset(): void {
     this.clearTimer();
     this.won = false;
-    this.timeLeft = 60;
+    this.newRecord = false;
+    this.timeLeft = this.size === 17 ? 75 : 60;
+    this.elapsed = 0;
     this.moves = 0;
     this.trail = new Set();
-    this.status = 'Reach the marked square.';
+    this.status = 'Reach the green exit square.';
     this.buildMaze();
     this.refreshVision();
     this.startedAt = Date.now();
@@ -162,6 +233,7 @@ export class MazeMinuteToy implements OnInit, OnDestroy {
       this.timeLeft -= 1;
       if (this.timeLeft <= 0) {
         this.status = 'Time. The maze remains unimpressed.';
+        this.sound.bad();
         this.clearTimer();
       }
     }, 1000);
@@ -169,6 +241,7 @@ export class MazeMinuteToy implements OnInit, OnDestroy {
 
   @HostListener('window:keydown', ['$event'])
   onKey(event: KeyboardEvent): void {
+    if (isTypingTarget(event) || event.ctrlKey || event.metaKey || event.altKey) return;
     const map: Record<string, [number, number]> = {
       ArrowUp: [0, -1],
       ArrowDown: [0, 1],
@@ -178,12 +251,27 @@ export class MazeMinuteToy implements OnInit, OnDestroy {
       s: [0, 1],
       a: [-1, 0],
       d: [1, 0],
+      W: [0, -1],
+      S: [0, 1],
+      A: [-1, 0],
+      D: [1, 0],
     };
     const delta = map[event.key];
     if (delta) {
       event.preventDefault();
       this.move(delta[0], delta[1]);
     }
+  }
+
+  onSwipe(dir: SwipeDirection): void {
+    const map: Record<SwipeDirection, [number, number]> = {
+      up: [0, -1],
+      down: [0, 1],
+      left: [-1, 0],
+      right: [1, 0],
+    };
+    const [dx, dy] = map[dir];
+    this.move(dx, dy);
   }
 
   move(dx: number, dy: number): void {
@@ -199,12 +287,12 @@ export class MazeMinuteToy implements OnInit, OnDestroy {
     this.refreshVision();
     if (this.player === this.goal) {
       this.won = true;
-      const elapsed = Math.max(1, Math.round((Date.now() - this.startedAt) / 1000));
-      this.status = `Escaped in ${elapsed}s.`;
-      if (this.best === null || elapsed < this.best) {
-        this.best = elapsed;
-        localStorage.setItem('bb-maze-best', String(elapsed));
-      }
+      this.elapsed = Math.max(1, Math.round((Date.now() - this.startedAt) / 1000));
+      this.status = `Escaped in ${this.elapsed}s.`;
+      const key = this.size === 13 ? TOY_ID : `${TOY_ID}:${this.size}`;
+      this.newRecord = this.progress.reportScore(key, this.elapsed, 'low');
+      if (this.newRecord) this.best = this.elapsed;
+      this.sound.chime();
       this.clearTimer();
     }
   }
@@ -229,12 +317,16 @@ export class MazeMinuteToy implements OnInit, OnDestroy {
     const cells = Array.from({ length: size * size }, () => 1);
     const carve = (x: number, y: number) => {
       cells[y * size + x] = 0;
-      const dirs = [
+      const dirs: Array<[number, number]> = [
         [0, -2],
         [0, 2],
         [-2, 0],
         [2, 0],
-      ].sort(() => Math.random() - 0.5);
+      ];
+      for (let i = dirs.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [dirs[i], dirs[j]] = [dirs[j]!, dirs[i]!];
+      }
       for (const [dx, dy] of dirs) {
         const nx = x + dx;
         const ny = y + dy;

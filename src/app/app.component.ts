@@ -1,59 +1,58 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { DockComponent } from './layout/dock/dock.component';
 import { FooterComponent } from './layout/footer/footer.component';
+import { SidebarComponent } from './layout/sidebar/sidebar.component';
+import { TabbarComponent } from './layout/tabbar/tabbar.component';
+import { TopbarComponent } from './layout/topbar/topbar.component';
+import { CommandPaletteComponent } from './shared/command-palette/command-palette.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, DockComponent, FooterComponent],
+  imports: [RouterOutlet, SidebarComponent, TopbarComponent, TabbarComponent, FooterComponent, CommandPaletteComponent],
   template: `
+    <a class="skip" href="#main">Skip to content</a>
+    <app-sidebar />
     <div class="shell">
-      <app-dock />
-      <div class="shell__stage">
-        <div class="shell__panel">
-          <main class="shell__main">
-            <router-outlet />
-          </main>
-          <app-footer />
-        </div>
-      </div>
+      <app-topbar />
+      <main id="main" class="shell__main" tabindex="-1">
+        <router-outlet />
+      </main>
+      <app-footer />
     </div>
+    <app-tabbar />
+    <app-command-palette />
   `,
   styles: [
     `
       .shell {
-        min-height: 100vh;
-      }
-
-      .shell__stage {
-        min-height: 100vh;
-        padding: 1.1rem 1.1rem 1.1rem calc(var(--bb-dock) + 1.1rem);
-      }
-
-      .shell__panel {
-        min-height: calc(100vh - 2.2rem);
-        border: 1px solid rgba(11, 31, 58, 0.1);
-        border-radius: 32px;
-        background: var(--bb-panel);
-        box-shadow: var(--bb-shadow);
-        overflow: clip;
         display: grid;
-        grid-template-rows: 1fr auto;
+        grid-template-rows: auto 1fr auto;
+        min-height: 100vh;
+        margin-left: var(--bb-sidebar);
+        padding-bottom: var(--bb-tabbar);
       }
 
       .shell__main {
         min-width: 0;
+        outline: none;
       }
 
-      @media (max-width: 820px) {
-        .shell__stage {
-          padding: 0.75rem 0.75rem 88px;
-        }
+      .skip {
+        position: fixed;
+        top: 0.6rem;
+        left: 0.6rem;
+        z-index: 100;
+        padding: 0.55rem 0.9rem;
+        border-radius: 8px;
+        background: var(--bb-navy);
+        color: var(--bb-white);
+        font-weight: 600;
+        transform: translateY(-160%);
+        transition: transform 160ms var(--bb-ease);
 
-        .shell__panel {
-          min-height: calc(100vh - 96px);
-          border-radius: 24px;
+        &:focus {
+          transform: none;
         }
       }
     `,

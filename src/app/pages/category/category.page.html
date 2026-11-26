@@ -1,32 +1,121 @@
-<section class="section">
-  <div class="bb-container">
-    <a class="back" routerLink="/">← Home</a>
+<div class="page" [attr.data-kind]="kind()">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    @if (scope() === 'category') {
+      <app-icon name="chevron-right" [size]="13" />
+      @if (kindLink(); as link) {
+        <a [routerLink]="link">{{ kindLabel() }}</a>
+      } @else {
+        <a routerLink="/browse">Browse</a>
+      }
+    }
+    <app-icon name="chevron-right" [size]="13" />
+    <span aria-current="page">{{ copy().title }}</span>
+  </nav>
 
-    @if (category; as cat) {
-      <div class="section__head">
-        <p class="eyebrow">Category</p>
-        <h1>{{ cat.name }}</h1>
-        <p>{{ cat.tagline }}</p>
-      </div>
-    } @else {
-      <div class="section__head">
-        <h1>Unknown category</h1>
-        <p>That vibe wandered off.</p>
+  <header class="head">
+    <span class="head__icon" aria-hidden="true"><app-icon [name]="copy().icon" [size]="24" /></span>
+    <div class="head__text">
+      <h1>
+        {{ copy().title }}
+        <span class="head__count bb-mono">{{ totalInScope() }}</span>
+      </h1>
+      <p>{{ copy().tagline }}</p>
+    </div>
+  </header>
+
+  @if (showChips()) {
+    <nav class="chips" aria-label="Categories">
+      @if (kindLink(); as link) {
+        <a class="bb-chip" [class.bb-chip--active]="scope() !== 'category'" [routerLink]="link">
+          All {{ kindLabel()?.toLowerCase() }} <span class="bb-chip__count">{{ kindTotal() }}</span>
+        </a>
+      }
+      @for (chip of chips(); track chip.slug) {
+        <a
+          class="bb-chip"
+          [class.bb-chip--active]="scope() === 'category' && slug() === chip.slug"
+          [routerLink]="['/category', chip.slug]"
+        >
+          {{ chip.name }} <span class="bb-chip__count">{{ chip.count }}</span>
+        </a>
+      }
+    </nav>
+  }
+
+  <div class="toolbar">
+    <label class="search">
+      <app-icon name="search" [size]="16" />
+      <span class="bb-sr-only">Filter this list</span>
+      <input
+        type="search"
+        placeholder="Filter {{ copy().title.toLowerCase() }}…"
+        autocomplete="off"
+        [value]="query()"
+        (input)="onSearch($event)"
+      />
+    </label>
+
+    @if (scope() === 'all') {
+      <div class="bb-segmented" role="group" aria-label="Show">
+        @for (filter of browseFilters; track filter.id) {
+          <button
+            type="button"
+            [class.is-on]="browseFilter() === filter.id"
+            [attr.aria-pressed]="browseFilter() === filter.id"
+            (click)="setBrowseFilter(filter.id)"
+          >
+            {{ filter.label }}
+          </button>
+        }
       </div>
     }
 
-    <div class="pill-row">
-      @for (item of catalog.categories; track item.slug) {
-        <app-category-pill [category]="item" />
-      }
-    </div>
-
-    <div class="grid" appProximityField>
-      @for (toy of toys; track toy.id; let i = $index) {
-        <app-toy-card [toy]="toy" [index]="i" />
-      } @empty {
-        <p class="empty">No items in this category yet.</p>
+    <div class="bb-segmented toolbar__sort" role="group" aria-label="Sort">
+      @for (option of sorts; track option.id) {
+        <button
+          type="button"
+          [class.is-on]="sort() === option.id"
+          [attr.aria-pressed]="sort() === option.id"
+          (click)="setSort(option.id)"
+        >
+          {{ option.label }}
+        </button>
       }
     </div>
   </div>
-</section>
+
+  <p class="result-line" aria-live="polite">
+    @if (query().trim()) {
+      {{ toys().length }} of {{ totalInScope() }} match “{{ query().trim() }}”
+    } @else {
+      Showing {{ toys().length }}
+    }
+  </p>
+
+  @if (toys().length) {
+    <div class="bb-card-grid">
+      @for (toy of toys(); track toy.id; let i = $index) {
+        <app-toy-card [toy]="toy" [index]="i" />
+      }
+    </div>
+  } @else {
+    <div class="bb-empty">
+      @if (query().trim()) {
+        <h3>No matches for “{{ query().trim() }}”</h3>
+        <p>Try a shorter word, or clear the filter to see everything here.</p>
+        <button type="button" class="bb-btn bb-btn--ghost bb-btn--sm" (click)="clearSearch()">Clear filter</button>
+      } @else if (scope() === 'all' && browseFilter() === 'pinned') {
+        <h3>Nothing pinned yet</h3>
+        <p>Hover any card and tap the star. Pinned items also sit in the sidebar.</p>
+      } @else if (scope() === 'category' && !category()) {
+        <h3>Unknown category</h3>
+        <p>Pick a shelf above, or open the full catalog.</p>
+        <a class="bb-btn bb-btn--ghost bb-btn--sm" routerLink="/browse">Browse everything</a>
+      } @else {
+        <h3>Nothing here yet</h3>
+        <p>This shelf is empty for now.</p>
+      }
+    </div>
+  }
+</div>

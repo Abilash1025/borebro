@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ProgressService } from '../../core/progress.service';
+import { SoundService } from '../../core/sound.service';
 
 const TOY_ID = 'desk-clicker';
 const SAVE_KEY = 'bb-desk-clicker';
@@ -8,7 +9,16 @@ interface SaveState {
   crumbs: number;
   clickPower: number;
   helpers: number;
+  espressos: number;
+  printers: number;
   best: number;
+}
+
+interface Floater {
+  id: number;
+  text: string;
+  x: number;
+  y: number;
 }
 
 @Component({
@@ -18,35 +28,54 @@ interface SaveState {
     <div class="toy-shell game">
       <div class="toy-hud toy-hud--grid">
         <div class="toy-stat"><span>Crumbs</span><strong>{{ crumbsLabel }}</strong></div>
-        <div class="toy-stat"><span>Per sec</span><strong>{{ helpers }}</strong></div>
+        <div class="toy-stat"><span>Per sec</span><strong>+{{ perSec }}</strong></div>
         <div class="toy-stat"><span>Best</span><strong>{{ bestLabel }}</strong></div>
       </div>
 
-      <button type="button" class="desk" (click)="tap()" aria-label="Tap desk for crumbs">
+      <button type="button" class="desk" (pointerdown)="tap($event)" aria-label="Tap desk for crumbs">
         <span class="desk__label">Tap the desk</span>
         <b>+{{ clickPower }}</b>
         <em>crumb{{ clickPower === 1 ? '' : 's' }} per tap</em>
+        @for (f of floaters; track f.id) {
+          <span class="floater" [style.left.%]="f.x" [style.top.%]="f.y">{{ f.text }}</span>
+        }
       </button>
 
-      <div class="toy-actions shop">
-        <button type="button" class="bb-btn" [disabled]="crumbs < clickCost" (click)="buyClick()">
-          Stronger tap · {{ clickCost }}
+      <div class="upgrades">
+        <button type="button" class="upg" [disabled]="crumbs < clickCost" (click)="buyClick()">
+          <span><strong>Stronger tap</strong><small>+1 per tap (lvl {{ clickPower }})</small></span>
+          <b class="bb-mono">{{ clickCost }}</b>
         </button>
-        <button type="button" class="bb-btn bb-btn--ghost" [disabled]="crumbs < helperCost" (click)="buyHelper()">
-          Hire helper · {{ helperCost }}
+        <button type="button" class="upg" [disabled]="crumbs < helperCost" (click)="buyHelper()">
+          <span><strong>Desk duck</strong><small>+1 / sec ({{ helpers }} owned)</small></span>
+          <b class="bb-mono">{{ helperCost }}</b>
+        </button>
+        <button type="button" class="upg" [disabled]="crumbs < espressoCost" (click)="buyEspresso()">
+          <span><strong>Espresso sip</strong><small>+5 / sec ({{ espressos }} owned)</small></span>
+          <b class="bb-mono">{{ espressoCost }}</b>
+        </button>
+        <button type="button" class="upg" [disabled]="crumbs < printerCost" (click)="buyPrinter()">
+          <span><strong>Snack printer</strong><small>+18 / sec ({{ printers }} owned)</small></span>
+          <b class="bb-mono">{{ printerCost }}</b>
         </button>
       </div>
-      <p class="toy-hint">Helpers keep earning while this tab is open.</p>
+
+      <div class="toy-actions" style="justify-content: space-between; align-items: center;">
+        <p class="toy-hint">Helpers keep earning while open. Progress saves locally.</p>
+        <button type="button" class="bb-btn bb-btn--ghost" (click)="resetRun()">Reset</button>
+      </div>
     </div>
   `,
   styles: [
     `
       .game {
-        max-width: 440px;
+        max-width: 480px;
         margin-inline: auto;
       }
       .desk {
-        min-height: 188px;
+        position: relative;
+        overflow: hidden;
+        min-height: 184px;
         border-radius: 22px;
         border: 1px solid var(--bb-line);
         background:
@@ -90,22 +119,80 @@ interface SaveState {
         color: var(--bb-muted);
         font-weight: 550;
       }
-      .shop {
-        justify-content: stretch;
+      .floater {
+        position: absolute;
+        font-weight: 700;
+        color: var(--bb-navy);
+        pointer-events: none;
+        animation: float-up 520ms ease-out forwards;
       }
-      .shop .bb-btn {
-        flex: 1 1 160px;
+      @keyframes float-up {
+        from { transform: translate(-50%, 0); opacity: 1; }
+        to { transform: translate(-50%, -28px); opacity: 0; }
+      }
+      .upgrades {
+        display: grid;
+        gap: 0.45rem;
+      }
+      .upg {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.7rem 0.9rem;
+        border-radius: 14px;
+        border: 1px solid var(--bb-line);
+        background: var(--bb-white);
+        color: var(--bb-navy);
+        text-align: left;
+        cursor: pointer;
+        transition: background 140ms var(--bb-ease), border-color 140ms var(--bb-ease);
+      }
+      .upg:hover:not(:disabled) {
+        background: var(--bb-soft);
+        border-color: var(--bb-line-strong);
+      }
+      .upg:disabled {
+        opacity: 0.48;
+        cursor: not-allowed;
+      }
+      .upg span {
+        display: grid;
+        gap: 0.1rem;
+      }
+      .upg strong {
+        font-size: 0.92rem;
+      }
+      .upg small {
+        font-size: 0.76rem;
+        color: var(--bb-muted);
+      }
+      .upg b {
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        background: var(--bb-bg-deep);
+        font-size: 0.82rem;
       }
     `,
   ],
 })
 export class DeskClickerToy implements OnInit, OnDestroy {
   private readonly progress = inject(ProgressService);
+  private readonly sound = inject(SoundService);
+
   crumbs = 0;
   clickPower = 1;
   helpers = 0;
+  espressos = 0;
+  printers = 0;
   best = this.progress.getBest(TOY_ID) ?? 0;
+  floaters: Floater[] = [];
+  private nextFloaterId = 1;
   private tick?: ReturnType<typeof setInterval>;
+
+  get perSec(): number {
+    return this.helpers + this.espressos * 5 + this.printers * 18;
+  }
 
   get crumbsLabel(): string {
     return Math.floor(this.crumbs).toLocaleString();
@@ -116,18 +203,26 @@ export class DeskClickerToy implements OnInit, OnDestroy {
   }
 
   get clickCost(): number {
-    return 15 * this.clickPower;
+    return Math.round(15 * Math.pow(1.4, this.clickPower - 1));
   }
 
   get helperCost(): number {
-    return 40 + this.helpers * 35;
+    return Math.round(30 * Math.pow(1.25, this.helpers));
+  }
+
+  get espressoCost(): number {
+    return Math.round(180 * Math.pow(1.3, this.espressos));
+  }
+
+  get printerCost(): number {
+    return Math.round(850 * Math.pow(1.32, this.printers));
   }
 
   ngOnInit(): void {
     this.load();
     this.tick = setInterval(() => {
-      if (this.helpers > 0) {
-        this.crumbs += this.helpers;
+      if (this.perSec > 0) {
+        this.crumbs += this.perSec;
         this.persist();
       }
     }, 1000);
@@ -138,8 +233,16 @@ export class DeskClickerToy implements OnInit, OnDestroy {
     this.persist();
   }
 
-  tap(): void {
+  tap(event: PointerEvent): void {
     this.crumbs += this.clickPower;
+    this.sound.pop(420 + (this.clickPower % 6) * 35);
+    const el = event.currentTarget as HTMLElement | null;
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      const x = rect.width ? ((event.clientX - rect.left) / rect.width) * 100 : 50;
+      const y = rect.height ? ((event.clientY - rect.top) / rect.height) * 100 : 50;
+      this.floaters = [...this.floaters, { id: this.nextFloaterId++, text: `+${this.clickPower}`, x, y }].slice(-8);
+    }
     this.persist();
   }
 
@@ -147,6 +250,7 @@ export class DeskClickerToy implements OnInit, OnDestroy {
     if (this.crumbs < this.clickCost) return;
     this.crumbs -= this.clickCost;
     this.clickPower += 1;
+    this.sound.good();
     this.persist();
   }
 
@@ -154,6 +258,33 @@ export class DeskClickerToy implements OnInit, OnDestroy {
     if (this.crumbs < this.helperCost) return;
     this.crumbs -= this.helperCost;
     this.helpers += 1;
+    this.sound.good();
+    this.persist();
+  }
+
+  buyEspresso(): void {
+    if (this.crumbs < this.espressoCost) return;
+    this.crumbs -= this.espressoCost;
+    this.espressos += 1;
+    this.sound.good();
+    this.persist();
+  }
+
+  buyPrinter(): void {
+    if (this.crumbs < this.printerCost) return;
+    this.crumbs -= this.printerCost;
+    this.printers += 1;
+    this.sound.good();
+    this.persist();
+  }
+
+  resetRun(): void {
+    this.crumbs = 0;
+    this.clickPower = 1;
+    this.helpers = 0;
+    this.espressos = 0;
+    this.printers = 0;
+    this.floaters = [];
     this.persist();
   }
 
@@ -166,12 +297,14 @@ export class DeskClickerToy implements OnInit, OnDestroy {
       crumbs: this.crumbs,
       clickPower: this.clickPower,
       helpers: this.helpers,
+      espressos: this.espressos,
+      printers: this.printers,
       best: this.best,
     };
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    } catch {
-      /* ignore quota */
+    } catch (error) {
+      console.warn('[BoreBro] Could not persist Desk Clicker progress.', error);
     }
   }
 
@@ -179,13 +312,15 @@ export class DeskClickerToy implements OnInit, OnDestroy {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return;
-      const state = JSON.parse(raw) as SaveState;
+      const state = JSON.parse(raw) as Partial<SaveState>;
       this.crumbs = state.crumbs ?? 0;
       this.clickPower = state.clickPower ?? 1;
       this.helpers = state.helpers ?? 0;
+      this.espressos = state.espressos ?? 0;
+      this.printers = state.printers ?? 0;
       this.best = Math.max(this.best, state.best ?? 0);
-    } catch {
-      /* ignore */
+    } catch (error) {
+      console.warn('[BoreBro] Could not load Desk Clicker progress.', error);
     }
   }
 }

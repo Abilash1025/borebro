@@ -1,306 +1,345 @@
-import { Component, Input, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Toy } from '../../data/toys';
 import { ToyCatalogService } from '../../core/toy-catalog.service';
 import { ProgressService } from '../../core/progress.service';
 import { ToyArtComponent } from '../toy-art/toy-art.component';
+import { ToyPreviewComponent } from '../toy-preview/toy-preview.component';
+import { UiIconComponent } from '../ui-icon/ui-icon.component';
 
-/** Live catalog card — cream/navy theme, text left + icon right, proximity scale. */
+/**
+ * Catalog card. Full: live-preview screen that animates on hover, then name, meta and tagline.
+ * Compact: a list row. The whole card is one link; the pin star sits above it.
+ */
 @Component({
   selector: 'app-toy-card',
   standalone: true,
-  imports: [RouterLink, ToyArtComponent],
+  imports: [NgTemplateOutlet, RouterLink, ToyArtComponent, ToyPreviewComponent, UiIconComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[class.kind-game]': 'isGame',
-    '[class.kind-tool]': 'isTool',
-    '[class.kind-chill]': 'isChill',
+    '[attr.data-kind]': 'toy.kind',
   },
   template: `
-    <article class="tile" [class.tile--compact]="compact" [style.animation-delay]="delay">
-      <div class="tile__row">
-        <div class="tile__body">
-          <div class="tile__badges">
-            <span class="kind">{{ kindLabel }}</span>
-            @if (toy.isNew && !compact) {
-              <span class="kind kind--new">New</span>
+    @if (compact) {
+      <article class="card card--compact" [style.animation-delay]="delay">
+        <span class="card__art" aria-hidden="true">
+          <app-toy-art [id]="toy.id" [size]="22" />
+        </span>
+
+        <div class="card__body">
+          <h3 class="card__title">
+            <a class="card__link" [routerLink]="['/play', toy.id]">{{ toy.name }}</a>
+            @if (toy.isNew) {
+              <span class="bb-badge bb-badge--new">New</span>
             }
-          </div>
-          @if (!compact) {
-            <p class="tile__cat">{{ categoryName }}</p>
-          }
-          <h3>
-            <a class="tile__link" [routerLink]="['/play', toy.id]">{{ toy.name }}</a>
           </h3>
-          @if (!compact) {
-            <p class="tile__tagline">{{ toy.tagline }}</p>
-          }
-          <div class="tile__meta">
-            <span>~{{ toy.minutes }} min</span>
-            @if (best(); as value) {
-              <span class="tile__best" [title]="toy.score?.label ?? 'Best'">★ {{ value }}</span>
-            }
+          <p class="card__sub">{{ kindLabel }} · {{ categoryName }} · ~{{ toy.minutes }} min</p>
+        </div>
+
+        @if (best(); as value) {
+          <span class="card__best" [title]="toy.score?.label ?? 'Best'">
+            <app-icon name="trophy" [size]="13" />{{ value }}
+          </span>
+        }
+
+        <ng-container *ngTemplateOutlet="pin" />
+      </article>
+    } @else {
+      <article class="card" [style.animation-delay]="delay">
+        <div class="card__screen" aria-hidden="true">
+          <span class="card__live"><i></i>Preview</span>
+          <app-toy-preview [toy]="toy" />
+        </div>
+        <ng-container *ngTemplateOutlet="pin" />
+
+        <div class="card__head">
+          <div class="card__body">
+            <h3 class="card__title">
+              <a class="card__link" [routerLink]="['/play', toy.id]">{{ toy.name }}</a>
+              @if (toy.isNew) {
+                <span class="bb-badge bb-badge--new">New</span>
+              }
+            </h3>
+            <p class="card__sub">{{ categoryName }} · ~{{ toy.minutes }} min</p>
           </div>
+          @if (best(); as value) {
+            <span class="card__best card__best--chip" [title]="toy.score?.label ?? 'Best'">
+              <app-icon name="trophy" [size]="12" />{{ value }}
+            </span>
+          }
         </div>
 
-        <div class="tile__icon" aria-hidden="true">
-          <app-toy-art [id]="toy.id" [size]="compact ? 28 : 36" />
-        </div>
-      </div>
+        <p class="card__tagline">{{ toy.tagline }}</p>
+      </article>
+    }
 
+    <ng-template #pin>
       <button
         type="button"
-        class="tile__fav"
-        [class.on]="isFavorite()"
+        class="card__fav"
+        [class.is-on]="isFavorite()"
         [attr.aria-pressed]="isFavorite()"
-        [attr.aria-label]="(isFavorite() ? 'Remove ' : 'Save ') + toy.name + (isFavorite() ? ' from favorites' : ' to favorites')"
+        [attr.aria-label]="(isFavorite() ? 'Unpin ' : 'Pin ') + toy.name"
+        [attr.title]="isFavorite() ? 'Pinned' : 'Pin to sidebar'"
         (click)="toggleFavorite()"
       >
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" />
-        </svg>
+        <app-icon name="star" [size]="15" [filled]="isFavorite()" />
       </button>
-    </article>
+    </ng-template>
   `,
   styles: [
     `
       :host {
-        --accent: var(--bb-navy);
-        --tint: var(--bb-navy-soft);
+        --tint: var(--bb-kind-tool-soft);
+        --tone: var(--bb-kind-tool);
         display: block;
         min-width: 0;
-        transform: scale(0.97);
-        transform-origin: center center;
-        transition: transform 180ms ease;
-        will-change: transform;
       }
 
-      :host(.kind-game) {
-        --accent: var(--bb-success);
-        --tint: #e5eee8;
+      :host([data-kind='game']) {
+        --tint: var(--bb-kind-game-soft);
+        --tone: var(--bb-kind-game);
       }
 
-      :host(.kind-tool) {
-        --accent: var(--bb-ink-soft);
-        --tint: var(--bb-navy-soft);
+      :host([data-kind='chill']) {
+        --tint: var(--bb-kind-chill-soft);
+        --tone: var(--bb-kind-chill);
       }
 
-      :host(.kind-chill) {
-        --accent: #6b5340;
-        --tint: #efe6d6;
-      }
-
-      :host(.near) {
-        z-index: 2;
-      }
-
-      .tile {
+      .card {
         position: relative;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
         height: 100%;
-        padding: 1.05rem 1.05rem 1rem;
         border: 1px solid var(--bb-line);
-        border-radius: 22px;
+        border-radius: 16px;
         background: var(--bb-white);
-        overflow: hidden;
-        animation: bb-stagger-in 520ms var(--bb-ease) both;
-        transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+        animation: bb-stagger-in 420ms var(--bb-ease) both;
+        transition:
+          border-color 200ms var(--bb-ease),
+          box-shadow 200ms var(--bb-ease);
       }
 
-      :host(.near) .tile {
+      .card:hover {
         border-color: var(--bb-line-strong);
-        background: var(--bb-panel);
         box-shadow: var(--bb-shadow-soft);
       }
 
-      .tile__row {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: start;
-        gap: 0.85rem;
-        padding-right: 2.1rem;
+      .card:has(.card__link:focus-visible) {
+        box-shadow: var(--bb-focus);
       }
 
-      .tile__body {
-        display: grid;
-        align-content: start;
-        gap: 0.28rem;
+      /* Preview screen */
+      .card__screen {
+        position: relative;
+        height: 150px;
+        margin: 0.55rem 0.55rem 0;
+        overflow: hidden;
+        border: 1px solid var(--bb-line);
+        border-radius: 11px;
+        background:
+          radial-gradient(circle at 1px 1px, rgba(11, 31, 58, 0.08) 1px, transparent 0) 0 0 / 12px 12px,
+          var(--bb-soft);
+      }
+
+      .card__live {
+        position: absolute;
+        top: 0.55rem;
+        left: 0.6rem;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.66rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--bb-faint);
+
+        i {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: var(--bb-line-strong);
+          transition:
+            background 200ms ease,
+            box-shadow 200ms ease;
+        }
+      }
+
+      .card:hover .card__live i,
+      .card:focus-within .card__live i {
+        background: #e5484d;
+        box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.2);
+      }
+
+      /* Text */
+      .card__head {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.85rem 0.95rem 0.3rem;
         min-width: 0;
       }
 
-      .tile__icon {
-        width: 56px;
-        height: 56px;
-        border-radius: 16px;
+      .card__body {
         display: grid;
-        place-items: center;
-        flex-shrink: 0;
-        background: var(--tint);
-        color: var(--bb-navy);
-        border: 1px solid var(--bb-line);
+        flex: 1;
+        gap: 0.1rem;
+        min-width: 0;
       }
 
-      :host(.near) .tile__icon {
-        border-color: color-mix(in srgb, var(--accent) 28%, var(--bb-line));
-        box-shadow: 0 8px 18px rgba(11, 31, 58, 0.08);
-      }
-
-      .tile__badges {
+      .card__title {
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
-        gap: 0.35rem;
-        margin-bottom: 0.15rem;
-      }
-
-      .kind {
-        display: inline-flex;
-        align-items: center;
-        padding: 0.22rem 0.5rem;
-        border-radius: 999px;
-        background: var(--tint);
-        color: var(--accent);
-        font-size: 0.66rem;
-        font-weight: 750;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-
-      .kind--new {
-        background: var(--bb-navy);
-        color: var(--bb-white);
-      }
-
-      .tile__cat {
+        gap: 0.45rem;
+        min-width: 0;
         margin: 0;
-        font-size: 0.68rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: var(--bb-muted);
+        font-size: 1rem;
+        font-weight: 640;
+        letter-spacing: -0.02em;
       }
 
-      h3 {
-        margin: 0;
-        font-size: 1.4rem;
-        color: var(--bb-navy);
+      .card__link {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
       }
 
-      .tile__link::after {
+      .card__link::after {
         content: '';
         position: absolute;
         inset: 0;
+        z-index: 1;
         border-radius: inherit;
       }
 
-      .tile__link:focus-visible {
-        outline: none;
+      .card__link:focus-visible {
+        box-shadow: none;
       }
 
-      :host:has(.tile__link:focus-visible) .tile {
-        box-shadow: var(--bb-focus), var(--bb-shadow-soft);
-      }
-
-      .tile__tagline {
+      .card__sub {
         margin: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 0.76rem;
         color: var(--bb-muted);
-        font-size: 0.92rem;
+      }
+
+      .card__tagline {
+        display: -webkit-box;
+        margin: 0;
+        padding: 0 0.95rem 0.95rem;
+        overflow: hidden;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        font-size: 0.84rem;
         line-height: 1.45;
-      }
-
-      .tile__meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.4rem 0.75rem;
-        margin-top: 0.35rem;
-        font-size: 0.8rem;
-        font-weight: 650;
         color: var(--bb-muted);
       }
 
-      .tile__best {
-        color: var(--bb-navy);
+      .card__best {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 0.3rem;
+        font-family: var(--bb-font-mono);
+        font-size: 0.76rem;
+        font-weight: 500;
+        color: var(--bb-ink);
+
+        app-icon {
+          color: #c08a1e;
+        }
       }
 
-      .tile__fav {
+      .card__best--chip {
+        gap: 0.25rem;
+        padding: 0.2rem 0.45rem;
+        border-radius: 6px;
+        background: #fbf3df;
+        font-size: 0.74rem;
+        color: #8a5a0b;
+      }
+
+      /* Pin */
+      .card__fav {
         position: absolute;
-        right: 0.65rem;
-        top: 0.65rem;
+        top: calc(0.55rem + 0.45rem);
+        right: calc(0.55rem + 0.45rem);
         z-index: 2;
         display: grid;
         place-items: center;
-        width: 36px;
-        height: 36px;
-        border: 1px solid var(--bb-line);
-        border-radius: 50%;
-        background: rgba(255, 252, 246, 0.94);
-        color: var(--bb-navy);
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.85);
+        color: var(--bb-faint);
         cursor: pointer;
-        transition: transform 160ms var(--bb-ease), background 160ms var(--bb-ease);
+        transition:
+          background 160ms var(--bb-ease),
+          color 160ms var(--bb-ease);
       }
 
-      .tile__fav path {
-        fill: transparent;
-        stroke: currentColor;
-        stroke-width: 1.8;
-        stroke-linejoin: round;
+      .card__fav:hover {
+        background: var(--bb-white);
+        color: var(--bb-ink);
       }
 
-      .tile__fav:hover {
-        transform: scale(1.08);
+      .card__fav.is-on {
+        color: #d9a441;
       }
 
-      .tile__fav.on {
-        background: var(--bb-navy);
-        color: var(--bb-white);
-        border-color: var(--bb-navy);
-      }
-
-      .tile__fav.on path {
-        fill: currentColor;
-      }
-
-      .tile--compact {
-        padding: 0.75rem 0.85rem;
-      }
-
-      .tile--compact .tile__row {
+      /* Compact list row */
+      .card--compact {
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        grid-template-rows: none;
         align-items: center;
-        padding-right: 2.4rem;
+        gap: 0.75rem;
+        padding: 0.65rem 0.7rem;
+        border-radius: 12px;
       }
 
-      .tile--compact .tile__badges {
-        display: none;
+      .card__art {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--tint);
+        color: var(--bb-ink);
+        transition: transform 220ms var(--bb-ease);
       }
 
-      .tile--compact .tile__icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 14px;
+      .card--compact:hover .card__art {
+        transform: rotate(-4deg) scale(1.04);
       }
 
-      .tile--compact h3 {
-        font-size: 1.15rem;
+      .card--compact .card__title {
+        font-size: 0.92rem;
       }
 
-      .tile--compact .tile__meta {
-        margin-top: 0.1rem;
+      .card--compact .card__sub {
+        font-size: 0.8rem;
       }
 
-      .tile--compact .tile__fav {
-        top: 50%;
-        transform: translateY(-50%);
+      .card--compact .card__fav {
+        position: static;
+        background: transparent;
       }
 
-      .tile--compact .tile__fav:hover {
-        transform: translateY(-50%) scale(1.08);
+      .card--compact .card__fav:hover {
+        background: var(--bb-bg-deep);
       }
 
       @media (prefers-reduced-motion: reduce) {
-        :host {
-          transform: none !important;
-          transition: none;
-        }
-        .tile {
+        .card,
+        .card__art {
           animation: none;
+          transition: none;
         }
       }
     `,
@@ -316,7 +355,9 @@ export class ToyCardComponent {
     this.toyState.set(value);
   }
   get toy(): Toy {
-    return this.toyState()!;
+    const toy = this.toyState();
+    if (!toy) throw new Error('[BoreBro] app-toy-card rendered without a toy input.');
+    return toy;
   }
 
   @Input() index = 0;
@@ -332,20 +373,8 @@ export class ToyCardComponent {
     return toy ? this.progress.bestLabel(toy) : null;
   });
 
-  get isGame(): boolean {
-    return this.toyState()?.kind === 'game';
-  }
-
-  get isTool(): boolean {
-    return this.toyState()?.kind === 'tool';
-  }
-
-  get isChill(): boolean {
-    return this.toyState()?.kind === 'chill';
-  }
-
   get delay(): string {
-    return `${Math.min(this.index, 10) * 35}ms`;
+    return `${Math.min(this.index, 10) * 30}ms`;
   }
 
   get categoryName(): string {

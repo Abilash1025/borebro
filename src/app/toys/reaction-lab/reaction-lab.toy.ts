@@ -1,4 +1,9 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnDestroy, inject } from '@angular/core';
+import { ProgressService } from '../../core/progress.service';
+import { SoundService } from '../../core/sound.service';
+import { isTypingTarget } from '../../shared/swipe.directive';
+
+const TOY_ID = 'reaction-lab';
 
 type Phase = 'idle' | 'wait' | 'go' | 'result' | 'early';
 
@@ -10,7 +15,7 @@ type Phase = 'idle' | 'wait' | 'go' | 'result' | 'early';
       <div class="toy-hud toy-hud--grid">
         <div class="toy-stat"><span>Last</span><strong>{{ lastMs != null ? lastMs + ' ms' : '—' }}</strong></div>
         <div class="toy-stat"><span>Best</span><strong>{{ bestMs != null ? bestMs + ' ms' : '—' }}</strong></div>
-        <div class="toy-stat"><span>Avg</span><strong>{{ avgMs != null ? avgMs + ' ms' : '—' }}</strong></div>
+        <div class="toy-stat"><span>Avg ({{ samples.length }})</span><strong>{{ avgMs != null ? avgMs + ' ms' : '—' }}</strong></div>
       </div>
 
       <button
@@ -20,31 +25,44 @@ type Phase = 'idle' | 'wait' | 'go' | 'result' | 'early';
         [class.go]="phase === 'go'"
         [class.early]="phase === 'early'"
         [class.result]="phase === 'result'"
-        (click)="onPad()"
+        (pointerdown)="onPad($event)"
         [attr.aria-label]="label"
       >
         <span class="pad__eyebrow">{{ label }}</span>
         @if (phase === 'result' && lastMs != null) {
           <strong>{{ lastMs }} ms</strong>
-          <em>Tap Start for another trial</em>
+          <em>{{ rating }} · Tap or Space for next</em>
         } @else if (phase === 'early') {
           <strong>Too soon</strong>
-          <em>Wait for the navy flash</em>
+          <em>Tap or Space to retry</em>
         } @else if (phase === 'go') {
-          <strong>Now!</strong>
+          <strong>NOW!</strong>
         } @else if (phase === 'wait') {
           <strong>…</strong>
+          <em>Hold steady…</em>
         } @else {
           <strong>Ready</strong>
+          <em>Tap anywhere or press Space</em>
         }
       </button>
 
+      @if (samples.length) {
+        <div class="history" aria-label="Recent times">
+          @for (ms of recentTrail; track $index) {
+            <span class="chip bb-mono">{{ ms }}ms</span>
+          }
+        </div>
+      }
+
       <div class="toy-actions">
         <button type="button" class="bb-btn" (click)="arm()" [disabled]="phase === 'wait' || phase === 'go'">
-          {{ phase === 'result' || phase === 'early' ? 'Try again' : 'Start trial' }}
+          {{ phase === 'result' || phase === 'early' ? 'Next trial' : 'Start trial' }}
         </button>
+        @if (samples.length) {
+          <button type="button" class="bb-btn bb-btn--ghost" (click)="clearSamples()">Clear avg</button>
+        }
       </div>
-      <p class="toy-hint">Wait for navy, then tap as fast as you can. Jumping early voids the trial.</p>
+      <p class="toy-hint">Wait for navy, then tap or press Space as fast as you can.</p>
     </div>
   `,
   styles: [
@@ -66,7 +84,7 @@ type Phase = 'idle' | 'wait' | 'go' | 'result' | 'early';
         place-content: center;
         gap: 0.35rem;
         cursor: pointer;
-        transition: background 180ms var(--bb-ease), color 180ms var(--bb-ease), transform 140ms var(--bb-ease);
+        transition: background 140ms var(--bb-ease), color 140ms var(--bb-ease), transform 120ms var(--bb-ease);
         touch-action: manipulation;
         box-shadow: var(--bb-shadow-soft);
       }
@@ -80,7 +98,7 @@ type Phase = 'idle' | 'wait' | 'go' | 'result' | 'early';
       .pad.go {
         background: var(--bb-navy);
         color: var(--bb-white);
-        animation: flash-in 160ms var(--bb-ease) both;
+        animation: flash-in 140ms var(--bb-ease) both;
       }
       .pad.early {
         background: #f3e4de;
@@ -108,19 +126,41 @@ type Phase = 'idle' | 'wait' | 'go' | 'result' | 'early';
         font-style: normal;
         font-size: 0.9rem;
         font-weight: 550;
-        opacity: 0.7;
+        opacity: 0.72;
+      }
+      .history {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+      .chip {
+        padding: 0.25rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--bb-line);
+        background: var(--bb-white);
+        color: var(--bb-ink);
+        font-size: 0.78rem;
+        font-weight: 600;
       }
       @keyframes flash-in {
-        from { transform: scale(0.98); filter: brightness(1.2); }
+        from { transform: scale(0.98); filter: brightness(1.15); }
         to { transform: scale(1); filter: none; }
       }
     `,
   ],
 })
 export class ReactionLabToy implements OnDestroy {
+  private readonly progress = inject(ProgressService);
+  private readonly sound = inject(SoundService);
+
   phase: Phase = 'idle';
   lastMs: number | null = null;
-  bestMs: number | null = Number(localStorage.getItem('bb-reaction-best') || '') || null;
+  bestMs: number | null = this.progress.getBest(TOY_ID, {
+    label: 'Fastest',
+    better: 'low',
+    unit: 'ms',
+    legacyKey: 'bb-reaction-best',
+  });
   samples: number[] = [];
   private startAt = 0;
   private armTimer?: ReturnType<typeof setTimeout>;
@@ -130,10 +170,23 @@ export class ReactionLabToy implements OnDestroy {
     return Math.round(this.samples.reduce((a, b) => a + b, 0) / this.samples.length);
   }
 
+  get recentTrail(): number[] {
+    return this.samples.slice(-6).reverse();
+  }
+
+  get rating(): string {
+    const ms = this.lastMs ?? 999;
+    if (ms < 190) return 'Lightning reflex';
+    if (ms < 240) return 'Razor sharp';
+    if (ms < 300) return 'Quick hands';
+    if (ms < 380) return 'Solid pace';
+    return 'Warm-up';
+  }
+
   get label(): string {
     switch (this.phase) {
       case 'idle':
-        return 'Press start';
+        return 'Tap to begin';
       case 'wait':
         return 'Wait for navy…';
       case 'go':
@@ -143,9 +196,18 @@ export class ReactionLabToy implements OnDestroy {
       case 'result':
         return 'Result';
       default: {
-        const _exhaustive: never = this.phase;
-        return _exhaustive;
+        const exhaustive: never = this.phase;
+        return exhaustive;
       }
+    }
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKey(event: KeyboardEvent): void {
+    if (isTypingTarget(event) || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === ' ' || event.code === 'Space' || event.key === 'Enter') {
+      event.preventDefault();
+      this.handleTrigger();
     }
   }
 
@@ -159,22 +221,39 @@ export class ReactionLabToy implements OnDestroy {
     this.armTimer = setTimeout(() => {
       this.phase = 'go';
       this.startAt = performance.now();
-    }, 1200 + Math.random() * 2200);
+    }, 1100 + Math.random() * 2300);
   }
 
-  onPad(): void {
+  onPad(event: Event): void {
+    event.preventDefault();
+    this.handleTrigger();
+  }
+
+  clearSamples(): void {
+    this.samples = [];
+    this.lastMs = null;
+  }
+
+  private handleTrigger(): void {
+    if (this.phase === 'idle' || this.phase === 'result' || this.phase === 'early') {
+      this.arm();
+      return;
+    }
     if (this.phase === 'wait') {
       if (this.armTimer) clearTimeout(this.armTimer);
       this.phase = 'early';
+      this.sound.bad();
       return;
     }
     if (this.phase !== 'go') return;
-    const ms = Math.round(performance.now() - this.startAt);
+    const ms = Math.max(1, Math.round(performance.now() - this.startAt));
     this.lastMs = ms;
     this.samples = [...this.samples, ms].slice(-12);
-    if (this.bestMs === null || ms < this.bestMs) {
+    if (this.progress.reportScore(TOY_ID, ms, 'low')) {
       this.bestMs = ms;
-      localStorage.setItem('bb-reaction-best', String(ms));
+      this.sound.chime();
+    } else {
+      this.sound.good();
     }
     this.phase = 'result';
   }

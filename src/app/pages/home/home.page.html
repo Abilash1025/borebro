@@ -1,339 +1,226 @@
-<section class="hero">
-  <div class="bb-container hero__inner">
-    <div class="hero__copy">
-      <p class="hero__kicker">{{ greeting }} · your quiet break desk</p>
-      <div class="hero__title-row">
-        <app-bb-logo [size]="64" />
-        <h1>BoreBro</h1>
-      </div>
-      <p class="hero__support">
-        Real desk tools and proper short games in one cream panel. Open something useful, play for a minute, get back to it.
-      </p>
+<div class="page">
+  <header class="hello">
+    <p class="bb-eyebrow">{{ dateLine() }}</p>
+    <h1>{{ greeting() }}. Take ten.</h1>
+    <p class="hello__sub">
+      {{ toyCount }} real tools and short games for the gaps in your day. Scores, notes and pins stay on this device.
+    </p>
+  </header>
 
-      <div class="hero__search-wrap" [class.hero__search-wrap--open]="isSearching">
-        <span class="hero__search-icon" aria-hidden="true">⌕</span>
-        <input
-          class="bb-search"
-          type="search"
-          [(ngModel)]="query"
-          placeholder="Search 2048, Focus Timer, Minesweeper…"
-          aria-label="Search tools and games"
-          aria-controls="hero-search-results"
-        />
-      </div>
-
-      @if (isSearching) {
-        <div class="hero__results" id="hero-search-results">
-          <div class="hero__results-head">
-            <p>
-              @if (filteredToys.length) {
-                {{ filteredToys.length }} match{{ filteredToys.length === 1 ? '' : 'es' }} for “{{ query.trim() }}”
-              } @else {
-                No matches for “{{ query.trim() }}”
-              }
-            </p>
-            <button type="button" class="bb-chip" (click)="clearSearch()">Clear</button>
-          </div>
-          @if (filteredToys.length) {
-            <div class="hero__results-grid" appProximityField>
-              @for (toy of filteredToys; track toy.id; let i = $index) {
-                <app-toy-card [toy]="toy" [index]="i" [compact]="true" />
-              }
-            </div>
-          } @else {
-            <p class="hero__results-empty">{{ emptyMessage }}</p>
-          }
+  <section class="bento" aria-label="Your desk">
+    <article class="tile tile--hero">
+      <div class="hero__copy">
+        <span class="hero__chip"><app-icon name="sparkle" [size]="14" /> Game of the day</span>
+        <h2>{{ dailyGame.name }}</h2>
+        <p>{{ dailyGame.tagline }}</p>
+        <div class="hero__actions">
+          <a class="bb-btn bb-btn--lg" [routerLink]="['/play', dailyGame.id]">
+            <app-icon name="play" [size]="16" [filled]="true" />
+            Play now
+          </a>
+          <span class="hero__meta">
+            <span><app-icon name="clock" [size]="14" /> ~{{ dailyGame.minutes }} min</span>
+            @if (dailyBest(); as best) {
+              <span><app-icon name="trophy" [size]="14" /> Best <b class="bb-mono">{{ best }}</b></span>
+            } @else {
+              <span>{{ dailyCategory }} · new board today</span>
+            }
+          </span>
         </div>
-      }
-
-      <div class="hero__cta">
-        <a class="bb-btn bb-btn--lg" [routerLink]="['/play', dailyGame.id]">Play today’s game</a>
-        <button type="button" class="bb-btn bb-btn--ghost bb-btn--lg" (click)="surprise.go()">Surprise me</button>
-        <a class="bb-btn bb-btn--ghost bb-btn--lg" href="#useful">Tools</a>
       </div>
-    </div>
-
-    <aside class="hero__rail">
-      <div class="rail-card">
-        <p class="eyebrow">Local time</p>
-        <strong class="clock">{{ clock }}</strong>
+      <div class="hero__art" aria-hidden="true">
+        <span class="hero__ring"></span>
+        <app-toy-art [id]="dailyGame.id" [size]="112" />
       </div>
-      <a class="rail-card rail-card--feature" [routerLink]="['/play', dailyGame.id]">
-        <p class="eyebrow">Game of the day</p>
-        <strong>{{ dailyGame.name }}</strong>
-        <span>{{ dailyGame.tagline }}</span>
-        @if (dailyBest; as best) {
-          <em>Your best · {{ best }}</em>
+    </article>
+
+    <article class="tile tile--focus">
+      <div class="tile__head">
+        <span>Focus</span>
+        <span class="bb-mono">{{ focusInSet() }}/{{ focusSet }}</span>
+      </div>
+      <div class="ring" aria-hidden="true">
+        <svg viewBox="0 0 110 110">
+          <circle cx="55" cy="55" [attr.r]="ringRadius" class="ring__track" />
+          <circle
+            cx="55"
+            cy="55"
+            [attr.r]="ringRadius"
+            class="ring__fill"
+            [attr.stroke-dasharray]="ringLength"
+            [attr.stroke-dashoffset]="ringOffset()"
+          />
+        </svg>
+        <strong class="bb-mono">25:00</strong>
+      </div>
+      <p class="tile__note">
+        @if (focusRounds()) {
+          {{ focusRounds() }} sprint{{ focusRounds() === 1 ? '' : 's' }} finished on this device
         } @else {
-          <em>~{{ dailyGame.minutes }} min · fresh board waiting</em>
+          One 25-minute sprint, then a short break
         }
-      </a>
-      <div class="rail-card rail-card--stats">
-        <div><span>Tools</span><b>{{ usefulTools.length }}</b></div>
-        <div><span>Games</span><b>{{ games.length }}</b></div>
-        <div><span>Chill</span><b>{{ chill.length }}</b></div>
+      </p>
+      <a class="bb-btn bb-btn--ghost tile__cta" routerLink="/play/focus-timer">Start a sprint</a>
+    </article>
+
+    <article class="tile tile--quick">
+      <div class="tile__head">
+        <span>Quick tools</span>
+        <a class="bb-link" routerLink="/tools">All</a>
       </div>
-    </aside>
-  </div>
-</section>
+      <div class="quick">
+        @for (toy of quickTools; track toy.id) {
+          <a class="quick__item" [routerLink]="['/play', toy.id]">
+            <span class="quick__art"><app-toy-art [id]="toy.id" [size]="24" /></span>
+            <span>{{ toy.name }}</span>
+          </a>
+        }
+      </div>
+    </article>
 
-@if (!isSearching) {
-@if (recentToys.length || favoriteToys.length) {
-  <section class="section section--tight" id="yours">
-    <div class="bb-container">
-      @if (recentToys.length) {
-        <div class="shelf">
-          <div class="section__head section__head--row">
-            <div>
-              <p class="eyebrow">Pick up where you left</p>
-              <h2>Continue</h2>
-            </div>
-            <button type="button" class="bb-btn bb-btn--ghost" (click)="progress.clearRecents()">Clear</button>
-          </div>
-          <div class="rail-grid" appProximityField>
-            @for (toy of recentToys; track toy.id; let i = $index) {
-              <app-toy-card [toy]="toy" [index]="i" [compact]="true" />
-            }
-          </div>
+    <article class="tile tile--recent">
+      <div class="tile__head">
+        <span>Continue</span>
+        @if (continueItems().length) {
+          <span class="tile__head-note">Last opened on this device</span>
+        }
+      </div>
+      @for (item of continueItems(); track item.toy.id) {
+        <a class="recent" [routerLink]="['/play', item.toy.id]">
+          <span class="recent__art" [attr.data-kind]="item.toy.kind"><app-toy-art [id]="item.toy.id" [size]="22" /></span>
+          <span class="recent__body">
+            <strong>{{ item.toy.name }}</strong>
+            <span>{{ item.category }} · {{ item.when }}</span>
+          </span>
+          @if (item.best) {
+            <span class="recent__best bb-mono"><app-icon name="trophy" [size]="13" />{{ item.best }}</span>
+          }
+          <app-icon class="recent__go" name="chevron-right" [size]="16" />
+        </a>
+      } @empty {
+        <div class="recent__empty">
+          <p>Nothing opened yet. Whatever you try next shows up here, ready to pick up again.</p>
+          <button type="button" class="bb-btn bb-btn--ghost bb-btn--sm" (click)="surprise.go()">
+            <app-icon name="shuffle" [size]="14" /> Try something random
+          </button>
         </div>
       }
-
-      @if (favoriteToys.length) {
-        <div class="shelf">
-          <div class="section__head">
-            <p class="eyebrow">Saved</p>
-            <h2>Favorites</h2>
-          </div>
-          <div class="rail-grid" appProximityField>
-            @for (toy of favoriteToys; track toy.id; let i = $index) {
-              <app-toy-card [toy]="toy" [index]="i" [compact]="true" />
-            }
-          </div>
-        </div>
-      }
-    </div>
+    </article>
   </section>
-}
 
-<section class="strip">
-  <div class="bb-container strip__grid">
-    <article>
-      <b>01</b>
-      <div>
-        <h3>Desk tools</h3>
-        <p>Timer, notes, passwords, converters — built to use, not demo.</p>
+  @if (pinned().length) {
+    <section class="bb-section" aria-labelledby="home-pinned">
+      <div class="bb-section__head">
+        <div>
+          <h2 id="home-pinned">Pinned</h2>
+          <p>Your starred tools and games.</p>
+        </div>
       </div>
-    </article>
-    <article>
-      <b>02</b>
-      <div>
-        <h3>Real games</h3>
-        <p>2048, Daily Word, Minesweeper, Snake, Sudoku, and more.</p>
-      </div>
-    </article>
-    <article>
-      <b>03</b>
-      <div>
-        <h3>Stays private</h3>
-        <p>Scores, notes, and favorites live only on this device.</p>
-      </div>
-    </article>
-  </div>
-</section>
-
-@if (newGames.length) {
-  <section class="section" id="new">
-    <div class="bb-container">
-      <div class="section__head">
-        <p class="eyebrow">Fresh on the desk</p>
-        <h2>New games</h2>
-        <p>Proper short sessions with scores, levels, and mobile-friendly controls.</p>
-      </div>
-      <div class="grid" appProximityField>
-        @for (toy of newGames; track toy.id; let i = $index) {
+      <div class="bb-card-grid">
+        @for (toy of pinned(); track toy.id; let i = $index) {
           <app-toy-card [toy]="toy" [index]="i" />
         }
       </div>
+    </section>
+  }
+
+  @if (newToys.length) {
+    <section class="bb-section" aria-labelledby="home-new">
+      <div class="bb-section__head">
+        <div>
+          <h2 id="home-new">New on the desk</h2>
+          <p>Recently added. Worth a minute.</p>
+        </div>
+      </div>
+      <div class="row-list">
+        @for (toy of newToys; track toy.id; let i = $index) {
+          <app-toy-card [toy]="toy" [index]="i" [compact]="true" />
+        }
+      </div>
+    </section>
+  }
+
+  <section class="bb-section" aria-labelledby="home-games">
+    <div class="bb-section__head">
+      <div>
+        <h2 id="home-games">Short games</h2>
+        <p>Clear rules, quick rounds, a best score to beat.</p>
+      </div>
+      <a class="bb-link" routerLink="/games">All {{ games.length }} games <app-icon name="arrow" [size]="14" /></a>
+    </div>
+    <div class="bb-segmented" role="tablist" aria-label="Game categories">
+      @for (tab of gameTabs; track tab.id) {
+        <button
+          type="button"
+          role="tab"
+          [class.is-on]="gameTab() === tab.id"
+          [attr.aria-selected]="gameTab() === tab.id"
+          (click)="setGameTab(tab.id)"
+        >
+          {{ tab.label }} <span class="tab-count">{{ gameTabCount(tab.id) }}</span>
+        </button>
+      }
+    </div>
+    <div class="bb-card-grid" role="tabpanel">
+      @for (toy of shownGames(); track toy.id; let i = $index) {
+        <app-toy-card [toy]="toy" [index]="i" />
+      }
     </div>
   </section>
-}
 
-<section class="section" id="useful">
-  <div class="bb-container">
-    <div class="section__head section__head--row">
+  <section class="bb-section" aria-labelledby="home-tools">
+    <div class="bb-section__head">
       <div>
-        <p class="eyebrow">Workspace</p>
-        <h2>Useful tools</h2>
-        <p>Practical utilities with clear controls and layouts that work on a phone.</p>
+        <h2 id="home-tools">Desk tools</h2>
+        <p>Small utilities that actually save you a minute.</p>
       </div>
-      <button type="button" class="bb-btn bb-btn--ghost" (click)="setFilter('tool')">View all tools</button>
+      <a class="bb-link" routerLink="/tools">All {{ tools.length }} tools <app-icon name="arrow" [size]="14" /></a>
     </div>
-    <div class="grid" appProximityField>
-      @for (toy of usefulTools; track toy.id; let i = $index) {
+    <div class="bb-card-grid">
+      @for (toy of tools; track toy.id; let i = $index) {
         <app-toy-card [toy]="toy" [index]="i" />
       }
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="section" id="puzzles">
-  <div class="bb-container">
-    <div class="section__head section__head--row">
+  <section class="bb-section" aria-labelledby="home-chill">
+    <div class="bb-section__head">
       <div>
-        <p class="eyebrow">Logic boards</p>
-        <h2>Puzzles</h2>
-        <p>Merge, clear, match, and slide — short sessions with a finish line.</p>
+        <h2 id="home-chill">Chill &amp; curious</h2>
+        <p>No score pressure. Pop, doodle, learn a weird fact.</p>
       </div>
-      <a class="bb-btn bb-btn--ghost" routerLink="/category/puzzles">All puzzles</a>
+      <a class="bb-link" routerLink="/chill">All {{ chill.length }} <app-icon name="arrow" [size]="14" /></a>
     </div>
-    <div class="grid" appProximityField>
-      @for (toy of puzzleGames; track toy.id; let i = $index) {
+    <div class="bb-card-grid">
+      @for (toy of chill.slice(0, 8); track toy.id; let i = $index) {
         <app-toy-card [toy]="toy" [index]="i" />
       }
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="section" id="words">
-  <div class="bb-container">
-    <div class="section__head section__head--row">
+  <section class="bb-section" aria-labelledby="home-cats">
+    <div class="bb-section__head">
       <div>
-        <p class="eyebrow">Waiting-room brain</p>
-        <h2>Word play</h2>
-        <p>Guesses, scrambles, and letter hits — classic boredom fillers.</p>
+        <h2 id="home-cats">Browse by category</h2>
+        <p>Eight shelves, {{ toyCount }} things to open.</p>
       </div>
-      <a class="bb-btn bb-btn--ghost" routerLink="/category/words">All word games</a>
+      <a class="bb-link" routerLink="/browse">Full catalog <app-icon name="arrow" [size]="14" /></a>
     </div>
-    <div class="grid" appProximityField>
-      @for (toy of wordPlay; track toy.id; let i = $index) {
-        <app-toy-card [toy]="toy" [index]="i" />
-      }
-    </div>
-  </div>
-</section>
-
-<section class="section" id="sort">
-  <div class="bb-container">
-    <div class="section__head section__head--row">
-      <div>
-        <p class="eyebrow">Make it tidy</p>
-        <h2>Sort & tidy</h2>
-        <p>Pour, flip, and slide until everything lines up.</p>
-      </div>
-      <a class="bb-btn bb-btn--ghost" routerLink="/category/sort">All sort games</a>
-    </div>
-    <div class="grid" appProximityField>
-      @for (toy of sortGames; track toy.id; let i = $index) {
-        <app-toy-card [toy]="toy" [index]="i" />
-      }
-    </div>
-  </div>
-</section>
-
-<section class="section" id="idle">
-  <div class="bb-container">
-    <div class="section__head section__head--row">
-      <div>
-        <p class="eyebrow">Numbers go up</p>
-        <h2>Idle & clicks</h2>
-        <p>Tap, upgrade, wander — progress keeps humming on this device.</p>
-      </div>
-      <a class="bb-btn bb-btn--ghost" routerLink="/category/idle">All idle games</a>
-    </div>
-    <div class="grid" appProximityField>
-      @for (toy of idleGames; track toy.id; let i = $index) {
-        <app-toy-card [toy]="toy" [index]="i" />
-      }
-    </div>
-  </div>
-</section>
-
-<section class="section" id="games">
-  <div class="bb-container">
-    <div class="section__head section__head--row">
-      <div>
-        <p class="eyebrow">Quick play</p>
-        <h2>Arcade</h2>
-        <p>Reflex loops and one-more-round classics.</p>
-      </div>
-      <button type="button" class="bb-btn bb-btn--ghost" (click)="setFilter('game')">View all games</button>
-    </div>
-    <div class="grid" appProximityField>
-      @for (toy of arcadeGames; track toy.id; let i = $index) {
-        <app-toy-card [toy]="toy" [index]="i" />
-      }
-    </div>
-  </div>
-</section>
-
-<section class="section" id="chill">
-  <div class="bb-container">
-    <div class="section__head section__head--row">
-      <div>
-        <p class="eyebrow">No score pressure</p>
-        <h2>Chill & curious</h2>
-        <p>Fidget sheets, trivia bites, facts, and tiny resets.</p>
-      </div>
-      <button type="button" class="bb-btn bb-btn--ghost" (click)="setFilter('chill')">View all chill</button>
-    </div>
-    <div class="grid" appProximityField>
-      @for (toy of chill; track toy.id; let i = $index) {
-        <app-toy-card [toy]="toy" [index]="i" />
-      }
-    </div>
-  </div>
-</section>
-
-<section class="section" id="browse">
-  <div class="bb-container">
-    <div class="section__head">
-      <p class="eyebrow">Catalog</p>
-      <h2>Browse everything</h2>
-      <p>{{ filteredToys.length }} items · filter by type, category, or search above.</p>
-    </div>
-
-    <div class="filters">
-      <button type="button" class="bb-chip" [class.bb-chip--active]="filter === 'all'" (click)="setFilter('all')">All</button>
-      <button type="button" class="bb-chip" [class.bb-chip--active]="filter === 'tool'" (click)="setFilter('tool')">Tools</button>
-      <button type="button" class="bb-chip" [class.bb-chip--active]="filter === 'game'" (click)="setFilter('game')">Games</button>
-      <button type="button" class="bb-chip" [class.bb-chip--active]="filter === 'chill'" (click)="setFilter('chill')">Chill</button>
-      @if (query || filter !== 'all') {
-        <button type="button" class="bb-chip" (click)="clearSearch()">Clear</button>
-      }
-    </div>
-
-    <div class="pill-row">
+    <div class="cats">
       @for (category of categories; track category.slug) {
-        <app-category-pill [category]="category" />
+        <a class="cat" [routerLink]="['/category', category.slug]" [attr.data-kind]="category.kind">
+          <span class="cat__stack" aria-hidden="true">
+            @for (toy of category.preview; track toy.id) {
+              <span class="cat__art"><app-toy-art [id]="toy.id" [size]="18" /></span>
+            }
+          </span>
+          <span class="cat__body">
+            <strong>{{ category.name }}</strong>
+            <span>{{ category.tagline }}</span>
+          </span>
+          <span class="cat__count bb-mono">{{ category.count }}</span>
+        </a>
       }
     </div>
-
-    <div class="grid" appProximityField>
-      @for (toy of filteredToys; track toy.id; let i = $index) {
-        <app-toy-card [toy]="toy" [index]="i" />
-      } @empty {
-        <div class="empty">
-          <h3>No matches</h3>
-          <p>{{ emptyMessage }}</p>
-          <button type="button" class="bb-btn" (click)="clearSearch()">Reset filters</button>
-        </div>
-      }
-    </div>
-  </div>
-</section>
-
-<section class="section section--end">
-  <div class="bb-container">
-    <div class="section__head">
-      <p class="eyebrow">Suggested</p>
-      <h2>Good first opens</h2>
-      <p>A balanced mix if you’re not sure where to start.</p>
-    </div>
-    <div class="grid" appProximityField>
-      @for (toy of featured; track toy.id; let i = $index) {
-        <app-toy-card [toy]="toy" [index]="i" />
-      }
-    </div>
-  </div>
-</section>
-}
+  </section>
+</div>

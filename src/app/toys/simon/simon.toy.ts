@@ -115,7 +115,7 @@ type Phase = 'idle' | 'showing' | 'input' | 'over';
       .pad.lit {
         filter: brightness(1.28) saturate(1.05);
         transform: scale(0.98);
-        box-shadow: 0 0 0 4px rgba(255, 252, 246, 0.75);
+        box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.75);
       }
       .hub {
         position: absolute;
@@ -185,7 +185,7 @@ export class SimonToy implements OnDestroy {
 
   @HostListener('window:keydown', ['$event'])
   onKey(event: KeyboardEvent): void {
-    if (isTypingTarget(event)) return;
+    if (isTypingTarget(event) || event.ctrlKey || event.metaKey || event.altKey) return;
     const pad = Number(event.key) - 1;
     if (pad >= 0 && pad < 4) this.press(pad);
   }

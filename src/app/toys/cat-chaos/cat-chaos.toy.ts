@@ -1,4 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { SoundService } from '../../core/sound.service';
 
 interface Cat {
   id: number;
@@ -21,6 +22,7 @@ interface Cat {
         </div>
         <div class="toy-actions">
           <button type="button" class="bb-btn" (click)="spawn()">Spawn</button>
+          <button type="button" class="bb-btn bb-btn--ghost" (click)="treatAll()" [disabled]="!cats.length">Give treats</button>
           <button type="button" class="bb-btn bb-btn--ghost" (click)="clear()">Clear</button>
         </div>
       </div>
@@ -32,13 +34,13 @@ interface Cat {
             [style.left.%]="cat.x"
             [style.top.%]="cat.y"
             [style.transform]="'translate(-50%, -50%) scale(' + (0.9 + cat.mood / 200) + ')'"
-            (click)="pet(cat.id)"
+            (pointerdown)="pet(cat.id)"
             aria-label="Pet cat"
           >
             {{ cat.mood > 70 ? '😺' : cat.mood < 30 ? '🙀' : '🐈' }}
           </button>
         }
-        <p>Click cats to pet. They bounce harder when loved.</p>
+        <p>Tap cats to pet. Treats hype the whole room.</p>
       </div>
     </div>
   `,
@@ -57,6 +59,7 @@ interface Cat {
         background: var(--bb-panel);
         overflow: hidden;
         touch-action: manipulation;
+        box-shadow: var(--bb-shadow-soft);
       }
       .cat {
         position: absolute;
@@ -75,6 +78,7 @@ interface Cat {
         margin: 0;
         color: var(--bb-muted);
         font-weight: 550;
+        pointer-events: none;
       }
       @media (max-width: 640px) {
         .stage {
@@ -89,19 +93,28 @@ interface Cat {
   ],
 })
 export class CatChaosToy implements OnInit, OnDestroy {
+  private readonly sound = inject(SoundService);
   private nextId = 1;
-  private timer?: ReturnType<typeof setInterval>;
+  private raf = 0;
+  private last = performance.now();
   cats: Cat[] = [];
   pets = 0;
 
   ngOnInit(): void {
     this.spawn();
     this.spawn();
-    this.timer = setInterval(() => this.tick(), 32);
+    this.last = performance.now();
+    const loop = (now: number) => {
+      const dt = Math.min(2.2, Math.max(0.25, (now - this.last) / 32));
+      this.last = now;
+      this.tick(dt);
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
   }
 
   ngOnDestroy(): void {
-    if (this.timer) clearInterval(this.timer);
+    cancelAnimationFrame(this.raf);
   }
 
   spawn(): void {
@@ -111,11 +124,21 @@ export class CatChaosToy implements OnInit, OnDestroy {
         id: this.nextId++,
         x: 20 + Math.random() * 60,
         y: 20 + Math.random() * 60,
-        dx: (Math.random() * 1.2 + 0.35) * (Math.random() > 0.5 ? 1 : -1),
-        dy: (Math.random() * 1.2 + 0.35) * (Math.random() > 0.5 ? 1 : -1),
+        dx: (Math.random() * 1.1 + 0.35) * (Math.random() > 0.5 ? 1 : -1),
+        dy: (Math.random() * 1.1 + 0.35) * (Math.random() > 0.5 ? 1 : -1),
         mood: 50,
       },
     ].slice(0, 16);
+    this.sound.note(680, 'sine', 0.08, 0.035);
+  }
+
+  treatAll(): void {
+    this.pets += this.cats.length;
+    this.cats = this.cats.map((cat) => ({
+      ...cat,
+      mood: Math.min(100, cat.mood + 24),
+    }));
+    this.sound.good();
   }
 
   clear(): void {
@@ -124,27 +147,28 @@ export class CatChaosToy implements OnInit, OnDestroy {
 
   pet(id: number): void {
     this.pets += 1;
+    this.sound.pop(580);
     this.cats = this.cats.map((cat) =>
       cat.id === id
         ? {
             ...cat,
             mood: Math.min(100, cat.mood + 18),
-            dx: cat.dx * 1.15,
-            dy: cat.dy * 1.15,
+            dx: cat.dx * 1.08,
+            dy: cat.dy * 1.08,
           }
         : cat
     );
   }
 
-  private tick(): void {
+  private tick(dt: number): void {
     this.cats = this.cats.map((cat) => {
       let { x, y, dx, dy, mood } = cat;
-      const speed = 0.85 + mood / 180;
+      const speed = (0.85 + mood / 180) * dt;
       x += dx * speed;
       y += dy * speed;
       if (x < 5 || x > 95) dx *= -1;
       if (y < 8 || y > 92) dy *= -1;
-      mood = Math.max(10, mood - 0.05);
+      mood = Math.max(10, mood - 0.05 * dt);
       return { ...cat, x: Math.min(95, Math.max(5, x)), y: Math.min(92, Math.max(8, y)), dx, dy, mood };
     });
   }

@@ -1,23 +1,24 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { UiIconComponent } from '../../shared/ui-icon/ui-icon.component';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, UiIconComponent],
   template: `
     <footer class="footer">
-      <div class="bb-container footer__grid">
-        <div>
-          <strong>BoreBro</strong>
-          <p>A private desk for real tools and short games. Scores and notes stay on this device.</p>
-        </div>
-        <div class="links">
-          <a routerLink="/" fragment="new">New</a>
-          <a routerLink="/" fragment="useful">Tools</a>
-          <a routerLink="/" fragment="games">Games</a>
-          <a routerLink="/" fragment="browse">Browse</a>
-        </div>
+      <div class="footer__inner">
+        <p class="note">
+          <app-icon name="lock" [size]="14" />
+          <span><strong>BoreBro</strong> keeps scores, notes and favorites on this device only.</span>
+        </p>
+        <nav class="links" aria-label="Footer">
+          <a routerLink="/tools">Tools</a>
+          <a routerLink="/games">Games</a>
+          <a routerLink="/chill">Chill</a>
+          <a routerLink="/browse">Browse all</a>
+        </nav>
       </div>
     </footer>
   `,
@@ -25,45 +26,51 @@ import { RouterLink } from '@angular/router';
     `
       .footer {
         border-top: 1px solid var(--bb-line);
-        background: rgba(228, 220, 203, 0.55);
-        padding: 1.4rem 1.25rem;
+        padding: 1.1rem clamp(1rem, 2.5vw, 2rem);
       }
 
-      .footer__grid {
+      .footer__inner {
         display: flex;
+        align-items: center;
         justify-content: space-between;
-        gap: 1rem;
+        gap: 0.8rem 1.5rem;
         flex-wrap: wrap;
+        width: min(1200px, 100%);
+        margin-inline: auto;
       }
 
-      strong {
-        display: block;
-        font-family: var(--bb-font-display);
-        font-size: 1.45rem;
-        color: var(--bb-navy);
-        margin-bottom: 0.25rem;
-      }
-
-      p {
+      .note {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
         margin: 0;
-        max-width: 40ch;
+        font-size: 0.84rem;
         color: var(--bb-muted);
+
+        strong {
+          color: var(--bb-ink);
+          font-weight: 600;
+        }
+
+        app-icon {
+          color: var(--bb-faint);
+        }
       }
 
       .links {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.45rem;
-      }
+        gap: 0.25rem 1.1rem;
 
-      .links a {
-        padding: 0.5rem 0.85rem;
-        border-radius: 999px;
-        background: var(--bb-white);
-        border: 1px solid var(--bb-line);
-        font-weight: 700;
-        font-size: 0.86rem;
-        color: var(--bb-navy);
+        a {
+          font-size: 0.84rem;
+          font-weight: 550;
+          color: var(--bb-muted);
+
+          &:hover {
+            color: var(--bb-ink);
+          }
+        }
       }
     `,
   ],

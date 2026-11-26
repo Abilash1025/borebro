@@ -1,0 +1,192 @@
+<div class="bento">
+  <header class="nav">
+    <span class="brand"><span class="brand__dot"></span>BoreBro</span>
+    <nav class="nav__links" aria-label="Mockup navigation">
+      <a [class.is-on]="view === 'home'">Home</a>
+      <a [class.is-on]="view === 'tool'">Tools</a>
+      <a [class.is-on]="view === 'game'">Games</a>
+      <a>Chill</a>
+    </nav>
+    <div class="nav__right">
+      <button type="button" class="icon-btn" aria-label="Search"><app-mock-icon name="search" [size]="18" /></button>
+      <button type="button" class="btn btn--ink"><app-mock-icon name="shuffle" [size]="16" /> Surprise</button>
+    </div>
+  </header>
+
+  @switch (view) {
+    @case ('home') {
+      <section class="grid grid--home">
+        <article class="tile tile--brand">
+          <p class="eyebrow">Your break, sorted</p>
+          <h1>BoreBro</h1>
+          <p class="lead">Ten-minute breaks, done properly. Tools that work, games that end.</p>
+          <div class="row">
+            <button type="button" class="btn btn--ink btn--lg">Play today’s game</button>
+            <button type="button" class="btn btn--ghost btn--lg">Browse all 43</button>
+          </div>
+        </article>
+
+        <article class="tile tile--sand tile--board">
+          <div class="tile__top"><span class="tag">Game</span><span class="meta">Best {{ stats.best }}</span></div>
+          <div class="mini-board">
+            @for (value of board; track $index) {
+              <span [attr.data-v]="value">{{ value || '' }}</span>
+            }
+          </div>
+          <strong class="tile__name">2048</strong>
+        </article>
+
+        <article class="tile tile--sky tile--timer">
+          <div class="tile__top"><span class="tag">Tool</span><span class="meta">Round {{ timer.round }}</span></div>
+          <div class="ring">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="40" class="ring__track" />
+              <circle
+                cx="50" cy="50" r="40" class="ring__fill"
+                [attr.stroke-dasharray]="ringLength(40)"
+                [attr.stroke-dashoffset]="ringOffset(40)"
+              />
+            </svg>
+            <strong>{{ timer.display }}</strong>
+          </div>
+          <strong class="tile__name">Focus Timer</strong>
+        </article>
+
+        <article class="tile tile--sage tile--word">
+          <div class="tile__top"><span class="tag">Daily</span><span class="meta">Try 3 of 6</span></div>
+          <div class="letters">
+            @for (cell of word; track $index) {
+              <span [class]="'letter letter--' + cell.state">{{ cell.letter }}</span>
+            }
+          </div>
+          <strong class="tile__name">Daily Word</strong>
+        </article>
+
+        <article class="tile tile--continue">
+          <app-toy-art id="minesweeper" [size]="46" />
+          <div class="continue__body">
+            <span class="meta">Continue</span>
+            <strong>Minesweeper · 62% cleared</strong>
+            <span class="progress"><i style="width: 62%"></i></span>
+          </div>
+          <button type="button" class="icon-btn icon-btn--ink" aria-label="Resume"><app-mock-icon name="play" [size]="16" /></button>
+        </article>
+      </section>
+
+      <div class="section-head">
+        <h2>Pick by mood</h2>
+        <a class="link">See every category <app-mock-icon name="arrow" [size]="14" /></a>
+      </div>
+      <section class="moods">
+        @for (mood of moods; track mood.title) {
+          <article [class]="'tile tile--' + mood.tint + ' mood'">
+            <app-toy-art [id]="mood.toy" [size]="52" />
+            <strong>{{ mood.title }}</strong>
+            <span class="meta">{{ mood.note }}</span>
+          </article>
+        }
+      </section>
+    }
+
+    @case ('tool') {
+      <div class="title">
+        <button type="button" class="icon-btn" aria-label="Back"><app-mock-icon name="back" [size]="18" /></button>
+        <app-toy-art id="focus-timer" [size]="40" />
+        <div>
+          <h1 class="h1-sm">Focus Timer</h1>
+          <span class="meta">Tool · Desk tools · ~25 min</span>
+        </div>
+        <button type="button" class="icon-btn title__fav" aria-label="Favorite"><app-mock-icon name="star" [size]="18" /></button>
+      </div>
+
+      <section class="grid grid--work">
+        <article class="tile tile--sky stage">
+          <div class="segmented">
+            @for (mode of timer.modes; track mode; let first = $first) {
+              <button type="button" [class.is-on]="first">{{ mode }}</button>
+            }
+          </div>
+          <div class="ring ring--xl">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" class="ring__track" />
+              <circle
+                cx="50" cy="50" r="44" class="ring__fill"
+                [attr.stroke-dasharray]="ringLength(44)"
+                [attr.stroke-dashoffset]="ringOffset(44)"
+              />
+            </svg>
+            <strong>{{ timer.display }}</strong>
+          </div>
+          <div class="row row--center">
+            <button type="button" class="btn btn--ink btn--lg">Pause</button>
+            <button type="button" class="btn btn--ghost btn--lg"><app-mock-icon name="reset" [size]="16" /> Reset</button>
+          </div>
+        </article>
+
+        <article class="tile stat">
+          <span class="meta">Rounds today</span>
+          <strong class="big">{{ timer.round - 1 }}<small>/{{ timer.rounds }}</small></strong>
+          <div class="dots">
+            @for (done of roundDots; track $index) {
+              <i [class.is-done]="done"></i>
+            }
+          </div>
+        </article>
+
+        <article class="tile tile--sand stat">
+          <span class="meta"><app-mock-icon name="flame" [size]="14" /> Streak</span>
+          <strong class="big">4<small> days</small></strong>
+        </article>
+
+        <article class="tile tile--sage tip">
+          <span class="meta">Tip</span>
+          <p>Write the one task in Scratch Pad before you start. It keeps the round honest.</p>
+        </article>
+      </section>
+    }
+
+    @case ('game') {
+      <div class="title">
+        <button type="button" class="icon-btn" aria-label="Back"><app-mock-icon name="back" [size]="18" /></button>
+        <app-toy-art id="twenty48" [size]="40" />
+        <div>
+          <h1 class="h1-sm">2048</h1>
+          <span class="meta">Game · Puzzles · ~6 min</span>
+        </div>
+        <button type="button" class="icon-btn title__fav" aria-label="Favorite"><app-mock-icon name="star" [size]="18" /></button>
+      </div>
+
+      <section class="grid grid--work">
+        <article class="tile tile--sand stage">
+          <div class="board">
+            @for (value of board; track $index) {
+              <span class="cell" [attr.data-v]="value">{{ value || '' }}</span>
+            }
+          </div>
+          <div class="row row--center">
+            <button type="button" class="btn btn--ink">New game</button>
+            <button type="button" class="btn btn--ghost"><app-mock-icon name="undo" [size]="16" /> Undo</button>
+          </div>
+        </article>
+
+        <article class="tile stat">
+          <span class="meta">Score</span>
+          <strong class="big">{{ stats.score }}</strong>
+          <span class="meta">Best {{ stats.best }} · {{ stats.moves }} moves</span>
+        </article>
+
+        <article class="tile tile--sky stat">
+          <span class="meta">Controls</span>
+          <div class="keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div>
+        </article>
+
+        <article class="tile tile--sage next">
+          <span class="meta">Up next</span>
+          @for (toy of upNext; track toy.id) {
+            <div class="next__row"><app-toy-art [id]="toy.id" [size]="30" /> {{ toy.name }}</div>
+          }
+        </article>
+      </section>
+    }
+  }
+</div>

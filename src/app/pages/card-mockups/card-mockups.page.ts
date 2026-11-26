@@ -715,7 +715,7 @@ import { animate, stagger } from 'motion';
         border-radius: 22px;
         padding: 1.15rem;
         background: linear-gradient(160deg, #0b1f3a, #1c3354);
-        color: #fffcf6;
+        color: #ffffff;
         transform-style: preserve-3d;
         transition: box-shadow 200ms ease;
         box-shadow: 0 18px 40px rgba(11, 31, 58, 0.2);
@@ -752,12 +752,12 @@ import { animate, stagger } from 'motion';
       }
       .h01 h3 {
         margin: 0;
-        color: #fffcf6;
+        color: #ffffff;
         font-size: 1.45rem;
       }
       .h01 p {
         margin: 0;
-        color: rgba(255, 252, 246, 0.72);
+        color: rgba(255, 255, 255, 0.72);
       }
 
       /* H02 Clip reveal */
@@ -788,7 +788,7 @@ import { animate, stagger } from 'motion';
         position: absolute;
         inset: 0;
         background: var(--bb-navy);
-        color: #fffcf6;
+        color: #ffffff;
         display: grid;
         place-content: center;
         gap: 0.35rem;
@@ -824,7 +824,7 @@ import { animate, stagger } from 'motion';
         inset: 0;
         background: radial-gradient(
           420px circle at var(--sx) var(--sy),
-          rgba(255, 252, 246, 0.65),
+          rgba(255, 255, 255, 0.65),
           transparent 42%
         );
         opacity: 0;
@@ -884,7 +884,7 @@ import { animate, stagger } from 'motion';
       }
       .h04 .back {
         background: var(--bb-navy);
-        color: #fffcf6;
+        color: #ffffff;
         transform: rotateY(180deg);
       }
       .h04 h3 {
@@ -895,7 +895,7 @@ import { animate, stagger } from 'motion';
         color: var(--bb-navy);
       }
       .h04 .back h3 {
-        color: #fffcf6;
+        color: #ffffff;
       }
       .h04 p {
         margin: 0;
@@ -904,7 +904,7 @@ import { animate, stagger } from 'motion';
         color: var(--bb-muted);
       }
       .h04 .back p {
-        color: rgba(255, 252, 246, 0.75);
+        color: rgba(255, 255, 255, 0.75);
       }
 
       /* H05 Slices */
@@ -949,16 +949,16 @@ import { animate, stagger } from 'motion';
         display: grid;
         align-content: end;
         gap: 0.25rem;
-        color: #fffcf6;
+        color: #ffffff;
       }
       .h05 h3 {
         margin: 0;
-        color: #fffcf6;
+        color: #ffffff;
         font-size: 1.4rem;
       }
       .h05 p {
         margin: 0;
-        color: rgba(255, 252, 246, 0.72);
+        color: rgba(255, 255, 255, 0.72);
       }
 
       /* H06 Magnetic */
@@ -1001,18 +1001,18 @@ import { animate, stagger } from 'motion';
         inset: -12%;
         background:
           radial-gradient(circle at 30% 30%, rgba(23, 138, 87, 0.25), transparent 40%),
-          linear-gradient(145deg, #e8f5ee, #fbf7ef);
+          linear-gradient(145deg, #e8f5ee, #ffffff);
         transition: transform 120ms linear;
       }
       .h07 .bg.tool {
         background:
           radial-gradient(circle at 30% 30%, rgba(36, 87, 214, 0.22), transparent 40%),
-          linear-gradient(145deg, #e8eefc, #fbf7ef);
+          linear-gradient(145deg, #e8eefc, #ffffff);
       }
       .h07 .bg.chill {
         background:
           radial-gradient(circle at 30% 30%, rgba(181, 106, 44, 0.22), transparent 40%),
-          linear-gradient(145deg, #f6eee4, #fbf7ef);
+          linear-gradient(145deg, #f6eee4, #ffffff);
       }
       .h07 .emblem {
         position: relative;
@@ -1096,7 +1096,7 @@ import { animate, stagger } from 'motion';
         border-radius: 24px;
         padding: 1.1rem;
         min-height: 210px;
-        background: linear-gradient(165deg, #fffcf6, var(--soft));
+        background: linear-gradient(165deg, #ffffff, var(--soft));
         border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
         display: grid;
         align-content: start;
@@ -1109,7 +1109,7 @@ import { animate, stagger } from 'motion';
         display: grid;
         place-items: center;
         background: var(--accent);
-        color: #fffcf6;
+        color: #ffffff;
         font-size: 1.35rem;
         box-shadow: 0 12px 24px color-mix(in srgb, var(--accent) 35%, transparent);
         margin-bottom: 0.25rem;
@@ -1153,7 +1153,7 @@ import { animate, stagger } from 'motion';
         display: grid;
         place-items: center;
         background: var(--accent);
-        color: #fffcf6;
+        color: #ffffff;
         font-size: 1.2rem;
         margin-bottom: auto;
       }
@@ -1176,7 +1176,7 @@ import { animate, stagger } from 'motion';
         border-radius: 28px;
         padding: 1.2rem 1rem;
         min-height: 220px;
-        background: #fffcf6;
+        background: #ffffff;
         border: 1px solid var(--bb-line);
         display: grid;
         justify-items: center;
@@ -1223,7 +1223,7 @@ import { animate, stagger } from 'motion';
         min-height: 200px;
         border-radius: 20px;
         overflow: hidden;
-        background: #fffcf6;
+        background: #ffffff;
         border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
       }
       .p04 .rail {
@@ -1264,7 +1264,7 @@ import { animate, stagger } from 'motion';
         border-radius: 24px;
         padding: 1.2rem 1.1rem;
         min-height: 210px;
-        background: #fffcf6;
+        background: #ffffff;
         border: 1px solid var(--bb-line);
         display: grid;
         align-content: end;
@@ -1293,7 +1293,7 @@ import { animate, stagger } from 'motion';
         display: grid;
         place-items: center;
         background: var(--accent);
-        color: #fffcf6;
+        color: #ffffff;
         font-size: 1.15rem;
         margin-bottom: 0.55rem;
       }
@@ -1318,8 +1318,8 @@ import { animate, stagger } from 'motion';
       .prox.dark {
         --ink: #0a1220;
         --ink-2: #121c2e;
-        --fog: rgba(255, 252, 246, 0.72);
-        color: #fffcf6;
+        --fog: rgba(255, 255, 255, 0.72);
+        color: #ffffff;
       }
       .prox.dark.game {
         --accent: #3dffa8;
@@ -1381,7 +1381,7 @@ import { animate, stagger } from 'motion';
       .p06 h3 {
         margin: 0;
         font-size: 1.35rem;
-        color: #fffcf6;
+        color: #ffffff;
       }
       .p06 p {
         margin: 0;
@@ -1403,7 +1403,7 @@ import { animate, stagger } from 'motion';
         border-radius: 24px;
         min-height: 210px;
         background: linear-gradient(145deg, #152238, #0a1220 60%);
-        border: 1px solid rgba(255, 252, 246, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.08);
         display: grid;
         align-content: end;
       }
@@ -1420,7 +1420,7 @@ import { animate, stagger } from 'motion';
         clip-path: polygon(0 0, 100% 0, 100% 100%, 18% 100%);
       }
       .p07 .moon span {
-        color: #fffcf6;
+        color: #ffffff;
         font-size: 1.35rem;
         margin: 12px 0 0 8px;
       }
@@ -1468,7 +1468,7 @@ import { animate, stagger } from 'motion';
       }
       .p08 p {
         margin: 0;
-        color: color-mix(in srgb, var(--accent) 70%, #fffcf6);
+        color: color-mix(in srgb, var(--accent) 70%, #ffffff);
         font-size: 0.86rem;
       }
       .p08 .cursor {
@@ -1491,7 +1491,7 @@ import { animate, stagger } from 'motion';
         min-height: 210px;
         padding: 1.15rem;
         background: linear-gradient(180deg, #16120f, #0c0a09);
-        border: 1px solid rgba(255, 252, 246, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.06);
         display: grid;
         align-content: end;
         gap: 0.25rem;
@@ -1527,7 +1527,7 @@ import { animate, stagger } from 'motion';
       }
       .p09 p {
         margin: 0;
-        color: rgba(255, 252, 246, 0.68);
+        color: rgba(255, 255, 255, 0.68);
       }
 
       /* P10 Constellation */
@@ -1540,7 +1540,7 @@ import { animate, stagger } from 'motion';
         background:
           radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 35%),
           linear-gradient(165deg, #10182a, #070b14);
-        border: 1px solid rgba(255, 252, 246, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.08);
         display: grid;
         align-content: end;
         gap: 0.25rem;
@@ -1549,11 +1549,11 @@ import { animate, stagger } from 'motion';
         position: absolute;
         inset: 0;
         background-image:
-          radial-gradient(1.5px 1.5px at 18% 28%, rgba(255, 252, 246, 0.55), transparent),
-          radial-gradient(1.5px 1.5px at 72% 22%, rgba(255, 252, 246, 0.4), transparent),
-          radial-gradient(1.2px 1.2px at 48% 48%, rgba(255, 252, 246, 0.35), transparent),
-          radial-gradient(1.5px 1.5px at 82% 62%, rgba(255, 252, 246, 0.45), transparent),
-          radial-gradient(1px 1px at 30% 70%, rgba(255, 252, 246, 0.3), transparent);
+          radial-gradient(1.5px 1.5px at 18% 28%, rgba(255, 255, 255, 0.55), transparent),
+          radial-gradient(1.5px 1.5px at 72% 22%, rgba(255, 255, 255, 0.4), transparent),
+          radial-gradient(1.2px 1.2px at 48% 48%, rgba(255, 255, 255, 0.35), transparent),
+          radial-gradient(1.5px 1.5px at 82% 62%, rgba(255, 255, 255, 0.45), transparent),
+          radial-gradient(1px 1px at 30% 70%, rgba(255, 255, 255, 0.3), transparent);
         opacity: 0.55;
         transition: opacity 180ms ease;
       }
@@ -1606,10 +1606,10 @@ import { animate, stagger } from 'motion';
         display: grid;
         align-content: end;
         gap: 0.3rem;
-        color: #fffcf6;
+        color: #ffffff;
         background: linear-gradient(145deg, #1a3660, #0b1f3a 55%, #071526);
-        border: 1px solid rgba(255, 252, 246, 0.18);
-        box-shadow: inset 0 1px 0 rgba(255, 252, 246, 0.28), 0 18px 36px rgba(11, 31, 58, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 18px 36px rgba(11, 31, 58, 0.2);
         --gx: 30%;
         --gy: 20%;
       }
@@ -1617,8 +1617,8 @@ import { animate, stagger } from 'motion';
         position: absolute;
         inset: 0;
         background:
-          radial-gradient(circle at var(--gx) var(--gy), rgba(255, 252, 246, 0.35), transparent 36%),
-          linear-gradient(160deg, rgba(255, 252, 246, 0.14), rgba(255, 252, 246, 0.02));
+          radial-gradient(circle at var(--gx) var(--gy), rgba(255, 255, 255, 0.35), transparent 36%),
+          linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02));
         backdrop-filter: blur(16px) saturate(1.2);
         pointer-events: none;
       }
@@ -1628,11 +1628,11 @@ import { animate, stagger } from 'motion';
         margin: 0;
       }
       .h09 h3 {
-        color: #fffcf6;
+        color: #ffffff;
         font-size: 1.4rem;
       }
       .h09 p {
-        color: rgba(255, 252, 246, 0.72);
+        color: rgba(255, 255, 255, 0.72);
       }
 
       /* H10 Ripple canvas */
@@ -1653,16 +1653,16 @@ import { animate, stagger } from 'motion';
         left: 1rem;
         right: 1rem;
         bottom: 1rem;
-        color: #fffcf6;
+        color: #ffffff;
       }
       .h10 h3 {
         margin: 0;
-        color: #fffcf6;
+        color: #ffffff;
         font-size: 1.35rem;
       }
       .h10 p {
         margin: 0.2rem 0 0;
-        color: rgba(255, 252, 246, 0.72);
+        color: rgba(255, 255, 255, 0.72);
       }
 
       @media (max-width: 960px) {
@@ -1859,7 +1859,7 @@ export class CardMockupsPage implements AfterViewInit {
 
     for (let i = 0; i < 10; i++) {
       const yy = (h / 10) * i + ((x + y) * 0.02) % 8;
-      ctx.strokeStyle = `rgba(255,252,246,${0.04 + i * 0.01})`;
+      ctx.strokeStyle = `rgba(255, 255, 255,${0.04 + i * 0.01})`;
       ctx.beginPath();
       for (let px = 0; px <= w; px += 6) {
         const dist = Math.hypot(px - x, yy - y);
@@ -1874,8 +1874,8 @@ export class CardMockupsPage implements AfterViewInit {
 
     if (strength > 0) {
       const glow = ctx.createRadialGradient(x, y, 4, x, y, 90);
-      glow.addColorStop(0, 'rgba(255,252,246,0.28)');
-      glow.addColorStop(1, 'rgba(255,252,246,0)');
+      glow.addColorStop(0, 'rgba(255, 255, 255,0.28)');
+      glow.addColorStop(1, 'rgba(255, 255, 255,0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(x, y, 90, 0, Math.PI * 2);

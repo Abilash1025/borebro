@@ -1,0 +1,163 @@
+<div class="console">
+  <header class="bar">
+    <span class="logo"><span class="logo__mark">B</span>BoreBro</span>
+    <nav class="bar__links" aria-label="Mockup navigation">
+      <a [class.is-on]="view === 'home'">Home</a>
+      <a [class.is-on]="view === 'tool'">Tools</a>
+      <a [class.is-on]="view === 'game'">Games</a>
+      <a>Chill</a>
+    </nav>
+    <label class="search">
+      <app-mock-icon name="search" [size]="16" />
+      <span>Search</span>
+      <kbd>/</kbd>
+    </label>
+  </header>
+
+  @switch (view) {
+    @case ('home') {
+      <section class="hero">
+        <div class="hero__copy">
+          <p class="mono eyebrow"><span class="live"></span> 43 tools &amp; games online</p>
+          <h1>BoreBro</h1>
+          <p class="hero__line">Your break, on a proper console.</p>
+          <p class="hero__support">Real tools and short games that run in one quiet panel. Scores and notes stay on this device.</p>
+          <div class="hero__cta">
+            <button type="button" class="btn btn--ink"><app-mock-icon name="play" [size]="16" /> Start a session</button>
+            <button type="button" class="btn btn--line">Browse channels</button>
+          </div>
+        </div>
+
+        <div class="deck">
+          <div class="deck__head mono">
+            <span>NOW · FOCUS.TIMER</span>
+            <span class="ok">● RUNNING</span>
+          </div>
+          <strong class="deck__digits mono">{{ timer.display }}</strong>
+          <div class="deck__bars" aria-hidden="true">
+            @for (bar of bars; track $index) {
+              <i [style.height.%]="bar"></i>
+            }
+          </div>
+          <p class="deck__label mono">QUEUE</p>
+          @for (toy of queue; track toy.id; let i = $index) {
+            <div class="deck__row">
+              <span class="mono dim">0{{ i + 1 }}</span>
+              <app-toy-art [id]="toy.id" [size]="24" />
+              <span>{{ toy.name }}</span>
+              <span class="mono dim deck__min">{{ toy.minutes }}m</span>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="channels">
+        @for (channel of channels; track channel.label) {
+          <article class="channel">
+            <span class="channel__icon"><app-mock-icon [name]="channel.icon" [size]="22" /></span>
+            <div>
+              <strong>{{ channel.label }}</strong>
+              <span class="muted">{{ channel.note }}</span>
+            </div>
+            <span class="mono channel__count">{{ channel.count }}</span>
+            <app-mock-icon name="arrow" [size]="18" />
+          </article>
+        }
+      </section>
+
+      <section class="featured">
+        @for (toy of featured; track toy.id) {
+          <article class="card">
+            <app-toy-art [id]="toy.id" [size]="42" />
+            <strong>{{ toy.name }}</strong>
+            <span class="muted">{{ toy.blurb }}</span>
+            <span class="mono card__meta">{{ kindLabel(toy.kind).toUpperCase() }} · {{ toy.minutes }}M</span>
+          </article>
+        }
+      </section>
+    }
+
+    @case ('tool') {
+      <section class="stage">
+        <div class="hud mono">
+          <a class="hud__back"><app-mock-icon name="back" [size]="15" /> HOME</a>
+          <span>FOCUS.TIMER</span>
+          <span>ROUND {{ pad(timer.round, 2) }}/{{ pad(timer.rounds, 2) }}</span>
+          <span class="hud__right">SESSION 01:12:40</span>
+        </div>
+
+        <div class="stage__grid">
+          <div class="stage__main">
+            <div class="modes mono">
+              @for (mode of timer.modes; track mode; let first = $first) {
+                <button type="button" [class.is-on]="first">{{ mode.toUpperCase() }}</button>
+              }
+            </div>
+            <strong class="digits mono">{{ timer.display }}</strong>
+            <div class="segments" aria-hidden="true">
+              @for (done of segments; track $index) {
+                <i [class.is-done]="done"></i>
+              }
+            </div>
+            <div class="stage__actions">
+              <button type="button" class="btn btn--light">Pause <kbd>Space</kbd></button>
+              <button type="button" class="btn btn--dark"><app-mock-icon name="reset" [size]="15" /> Reset <kbd>R</kbd></button>
+            </div>
+          </div>
+
+          <aside class="log">
+            <p class="log__title mono">LOG</p>
+            @for (entry of log; track $index) {
+              <div class="log__row mono"><span class="dim">{{ entry.time }}</span><span>{{ entry.text }}</span></div>
+            }
+            <p class="log__title mono">TODAY</p>
+            <div class="log__stats mono">
+              <div><span class="dim">ROUNDS</span><strong>03</strong></div>
+              <div><span class="dim">FOCUSED</span><strong>1:12</strong></div>
+              <div><span class="dim">STREAK</span><strong>4D</strong></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    }
+
+    @case ('game') {
+      <section class="stage">
+        <div class="hud mono">
+          <a class="hud__back"><app-mock-icon name="back" [size]="15" /> HOME</a>
+          <span>2048</span>
+          <span>SCORE <b>{{ pad(stats.score) }}</b></span>
+          <span>BEST <b>{{ pad(stats.best) }}</b></span>
+          <span class="hud__right">MOVES {{ pad(stats.moves, 4) }}</span>
+        </div>
+
+        <div class="stage__grid">
+          <div class="stage__main">
+            <div class="board">
+              @for (value of board; track $index) {
+                <span class="cell mono" [attr.data-v]="value">{{ value || '' }}</span>
+              }
+            </div>
+            <div class="stage__actions">
+              <button type="button" class="btn btn--light">New game <kbd>N</kbd></button>
+              <button type="button" class="btn btn--dark"><app-mock-icon name="undo" [size]="15" /> Undo <kbd>U</kbd></button>
+            </div>
+          </div>
+
+          <aside class="log">
+            <p class="log__title mono">KEYMAP</p>
+            <div class="keys mono"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div>
+            <p class="log__title mono">TOP RUNS · THIS DEVICE</p>
+            @for (run of runs; track $index) {
+              <div class="log__row mono" [class.is-current]="run === stats.score">
+                <span class="dim">#{{ $index + 1 }}</span>
+                <span>{{ pad(run) }}</span>
+                <span class="run-bar"><i [style.width.%]="(run / runs[0]) * 100"></i></span>
+              </div>
+            }
+          </aside>
+        </div>
+      </section>
+    }
+  }
+</div>

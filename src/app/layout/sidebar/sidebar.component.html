@@ -1,0 +1,114 @@
+<aside class="side" aria-label="Main navigation">
+  <a class="card brand" routerLink="/" aria-label="BoreBro home">
+    <app-bb-logo [size]="30" />
+    <span class="brand__text">
+      <strong>BoreBro</strong>
+      <span>Desk tools &amp; short games</span>
+    </span>
+    @if (streak() >= 2) {
+      <span class="streak" [title]="streak() + '-day visit streak'"><app-icon name="flame" [size]="13" />{{ streak() }}</span>
+    }
+  </a>
+
+  <nav class="card nav" aria-label="Sections">
+    @for (item of nav; track item.path) {
+      <a
+        class="nav__item"
+        [routerLink]="item.path"
+        routerLinkActive="is-on"
+        [routerLinkActiveOptions]="{ exact: item.exact }"
+        ariaCurrentWhenActive="page"
+      >
+        <span class="nav__icon"><app-icon [name]="item.icon" [size]="16" /></span>
+        <span>{{ item.label }}</span>
+        @if (countFor(item); as count) {
+          <span class="nav__count">{{ count }}</span>
+        }
+      </a>
+    }
+  </nav>
+
+  <section class="card pins" aria-labelledby="side-pinned">
+    <header class="pins__head">
+      <p class="pins__label" id="side-pinned">
+        <app-icon name="star" [size]="13" [filled]="true" />
+        Pinned
+        @if (pinnedCount()) {
+          <span class="pins__count">{{ pinnedCount() }}</span>
+        }
+      </p>
+      @if (pinnedCount()) {
+        <a class="pins__manage" routerLink="/browse" [queryParams]="{ filter: 'favorites' }">View all</a>
+      }
+    </header>
+
+    <div class="pins__grid">
+      @for (item of pinned(); track item.toy.id) {
+        <div class="tile" [attr.data-kind]="item.toy.kind">
+          <a
+            class="tile__link"
+            [routerLink]="['/play', item.toy.id]"
+            routerLinkActive="is-on"
+            ariaCurrentWhenActive="page"
+            [title]="item.toy.name"
+          >
+            <span class="art" [attr.data-kind]="item.toy.kind"><app-toy-art [id]="item.toy.id" [size]="22" /></span>
+            <span class="tile__name">{{ item.toy.name }}</span>
+            <span class="tile__meta">
+              @if (item.best) {
+                <app-icon name="trophy" [size]="11" /><span class="bb-mono">{{ item.best }}</span>
+              } @else {
+                {{ item.meta }}
+              }
+            </span>
+          </a>
+          <button
+            type="button"
+            class="tile__remove"
+            [attr.aria-label]="'Unpin ' + item.toy.name"
+            title="Unpin"
+            (click)="togglePin(item.toy)"
+          >
+            <app-icon name="close" [size]="11" />
+          </button>
+        </div>
+      } @empty {
+        <div class="pins__empty">
+          <p>Tap <app-icon name="star" [size]="12" /> on any card to keep it here. A few to start with:</p>
+          @for (toy of suggestions; track toy.id) {
+            <div class="suggest">
+              <a class="suggest__link" [routerLink]="['/play', toy.id]">
+                <span class="art art--small" [attr.data-kind]="toy.kind"><app-toy-art [id]="toy.id" [size]="18" /></span>
+                <span class="suggest__name">{{ toy.name }}</span>
+              </a>
+              <button
+                type="button"
+                class="suggest__add"
+                [attr.aria-label]="'Pin ' + toy.name"
+                title="Pin"
+                (click)="togglePin(toy)"
+              >
+                <app-icon name="star" [size]="14" />
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    @if (pinnedOverflow() > 0) {
+      <a class="pins__more" routerLink="/browse" [queryParams]="{ filter: 'favorites' }">
+        +{{ pinnedOverflow() }} more pinned
+      </a>
+    }
+  </section>
+
+  <button type="button" class="surprise" (click)="surprise.go()">
+    <span class="surprise__icon"><app-icon name="shuffle" [size]="17" /></span>
+    <span class="surprise__text">
+      <strong>Surprise me</strong>
+      <small>Open something random</small>
+    </span>
+    <app-icon name="arrow" [size]="15" />
+  </button>
+</aside>
