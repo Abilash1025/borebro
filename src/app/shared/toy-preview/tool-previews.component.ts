@@ -97,6 +97,12 @@ import { ToyArtComponent } from '../toy-art/toy-art.component';
           <b>= 276</b>
         </div>
       }
+      @case ('spin-wheel') {
+        <div class="spin">
+          <span class="spin__pointer"></span>
+          <span class="spin__disc"></span>
+        </div>
+      }
       @case ('world-clocks') {
         <div class="wclocks">
           <div><small>NYC</small><b>09:30</b></div>
@@ -166,6 +172,7 @@ import { ToyArtComponent } from '../toy-art/toy-art.component';
         .tlab__chip.on { animation: pulse 1.6s var(--bb-ease) infinite; }
         .ctape b { animation: pulse 1.8s var(--bb-ease) infinite; }
         .wclocks .on { animation: pulse 2s var(--bb-ease) infinite; }
+        .spin__disc { animation: spin-disc 2.8s cubic-bezier(0.15, 0.7, 0.1, 1) infinite; }
       }
 
       /* Focus timer */
@@ -578,6 +585,32 @@ import { ToyArtComponent } from '../toy-art/toy-art.component';
         font-family: var(--bb-font-mono);
         span { font-size: 10px; color: var(--bb-muted); }
         b { font-size: 15px; color: var(--bb-navy); }
+      }
+      .spin {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 86px;
+        height: 86px;
+      }
+      .spin__pointer {
+        position: absolute;
+        top: -2px;
+        z-index: 1;
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 11px solid var(--bb-navy);
+      }
+      .spin__disc {
+        width: 78px;
+        height: 78px;
+        border-radius: 50%;
+        background: conic-gradient(#0b1f3a 0 90deg, #2563eb 0 180deg, #0f766e 0 270deg, #d97706 0 360deg);
+        box-shadow: inset 0 0 0 8px #fff, 0 0 0 1.5px var(--bb-line);
+      }
+      @keyframes spin-disc {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(920deg); }
       }
       .wclocks {
         display: flex;

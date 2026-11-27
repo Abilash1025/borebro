@@ -8,13 +8,13 @@ import { ToyCatalogService } from '../core/toy-catalog.service';
 import { ToyArtComponent } from '../shared/toy-art/toy-art.component';
 import { ToyPreviewComponent } from '../shared/toy-preview/toy-preview.component';
 
-describe('BoreBro Catalog, Core Services & All 60 Toys', () => {
+describe('BoreBro Catalog, Core Services & All 61 Toys', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
   it('has unique valid metadata for every toy and 1:1 parity with TOY_COMPONENT_MAP', () => {
-    expect(TOYS.length).toBe(60);
+    expect(TOYS.length).toBe(61);
     const categoryMap = new Map(CATEGORIES.map((c) => [c.slug, c]));
     const ids = new Set<string>();
 
@@ -83,8 +83,8 @@ describe('BoreBro Catalog, Core Services & All 60 Toys', () => {
     TestBed.configureTestingModule({});
     const catalog = TestBed.inject(ToyCatalogService);
 
-    expect(catalog.toys.length).toBe(60);
-    expect(catalog.getByKind('tool').length).toBe(11);
+    expect(catalog.toys.length).toBe(61);
+    expect(catalog.getByKind('tool').length).toBe(12);
     expect(catalog.getByKind('game').length).toBe(29);
     expect(catalog.getByKind('chill').length).toBe(20);
     expect(catalog.getRandom('twenty48').id).not.toBe('twenty48');
@@ -106,7 +106,7 @@ describe('BoreBro Catalog, Core Services & All 60 Toys', () => {
     }
   });
 
-  it('instantiates and destroys every one of the 60 toy components cleanly', () => {
+  it('instantiates and destroys every one of the 61 toy components cleanly', () => {
     for (const toy of TOYS) {
       const Comp = TOY_COMPONENT_MAP[toy.id]!;
       const fixture = TestBed.createComponent(Comp);

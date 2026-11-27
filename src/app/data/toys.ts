@@ -378,6 +378,16 @@ export const TOYS: Toy[] = [
     howTo: ['Pick a measurement type.', 'Enter a value and choose units.', 'The result updates as you type.'],
   },
   {
+    id: 'spin-wheel',
+    name: 'Spin Wheel',
+    tagline: 'Drop your own options on a wheel and let it choose.',
+    category: 'desk-tools',
+    kind: 'tool',
+    minutes: 1,
+    howTo: ['Type one option per line, or start from a preset.', 'Press Spin. The pointer lands on one slice.', 'Turn on remove-winner if each pick should leave the wheel.'],
+    isNew: true,
+  },
+  {
     id: 'name-picker',
     name: 'Name Picker',
     tagline: 'Paste a list and pick one at random, fairly.',

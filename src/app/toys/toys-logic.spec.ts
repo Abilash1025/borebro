@@ -4,6 +4,7 @@ import { contrastRatio, hexToRgb, normalizeHex, rgbToHsl } from './color-lab/col
 import { pipeMask } from './pipe-link/pipe-link.toy';
 import { toCamelCase, toKebabCase, toSnakeCase, toTitleCase } from './text-lab/text-lab.toy';
 import { combineElements } from './tiny-alchemy/tiny-alchemy.toy';
+import { landingRotation } from './spin-wheel/spin-wheel.toy';
 import { bfsLadder, isOneLetterDiff } from './word-ladder/word-ladder.toy';
 
 describe('BoreBro Pure Game & Tool Logic', () => {
@@ -68,6 +69,13 @@ describe('BoreBro Pure Game & Tool Logic', () => {
     expect(toCamelCase('bore bro tools')).toBe('boreBroTools');
     expect(toSnakeCase('boreBroTools')).toBe('bore_bro_tools');
     expect(toKebabCase('Bore Bro Tools')).toBe('bore-bro-tools');
+  });
+
+  it('lands the spin wheel pointer on the chosen slice', () => {
+    const four = landingRotation(0, 4, 5);
+    expect(four % 360).toBe(315);
+    expect(landingRotation(2, 4, 3) % 360).toBe(135);
+    expect(landingRotation(1, 3, 4)).toBe(4 * 360 + 180);
   });
 
   it('combines alchemy elements symmetrically', () => {

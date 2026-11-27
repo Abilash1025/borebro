@@ -326,6 +326,12 @@ import { Component, Input } from '@angular/core';
           <circle class="f" cx="32" cy="44" r="2.5" />
           <circle class="f" cx="40" cy="44" r="2.5" />
         }
+        @case ('spin-wheel') {
+          <circle class="s" cx="32" cy="34" r="20" />
+          <path class="f" d="M32 14a20 20 0 0 1 17.3 10H32z" />
+          <path class="t" d="M32 54a20 20 0 0 1-17.3-10H32z" />
+          <path class="f" d="M32 6l6 8H26z" />
+        }
         @case ('world-clocks') {
           <circle class="s" cx="32" cy="32" r="21" />
           <ellipse class="s thin" cx="32" cy="32" rx="10" ry="21" />

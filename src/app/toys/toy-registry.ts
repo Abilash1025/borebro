@@ -55,6 +55,7 @@ import { ColorLabToy } from './color-lab/color-lab.toy';
 import { TextLabToy } from './text-lab/text-lab.toy';
 import { CalcTapeToy } from './calc-tape/calc-tape.toy';
 import { WorldClocksToy } from './world-clocks/world-clocks.toy';
+import { SpinWheelToy } from './spin-wheel/spin-wheel.toy';
 import { BoxBreatheToy } from './box-breathe/box-breathe.toy';
 import { ZenSandToy } from './zen-sand/zen-sand.toy';
 import { AmbientMixerToy } from './ambient-mixer/ambient-mixer.toy';
@@ -117,6 +118,7 @@ export const TOY_COMPONENT_MAP: Record<string, Type<unknown>> = {
   'text-lab': TextLabToy,
   'calc-tape': CalcTapeToy,
   'world-clocks': WorldClocksToy,
+  'spin-wheel': SpinWheelToy,
   'box-breathe': BoxBreatheToy,
   'zen-sand': ZenSandToy,
   'ambient-mixer': AmbientMixerToy,
