@@ -47,11 +47,11 @@ import { SHELL_NAV } from '../nav-items';
           z-index: 40;
           display: grid;
           grid-template-columns: repeat(5, 1fr);
+          gap: 2px;
           height: calc(var(--bb-tabbar) + env(safe-area-inset-bottom, 0px));
-          padding-bottom: env(safe-area-inset-bottom, 0px);
+          padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
           border-top: 1px solid var(--bb-line);
-          background: rgba(255, 255, 255, 0.94);
-          backdrop-filter: saturate(1.4) blur(10px);
+          background: #fff;
         }
       }
 
@@ -59,19 +59,23 @@ import { SHELL_NAV } from '../nav-items';
         display: grid;
         place-items: center;
         align-content: center;
-        gap: 3px;
+        gap: 2px;
+        min-height: 56px;
         border: 0;
+        border-radius: 14px;
         background: transparent;
-        color: var(--bb-faint);
-        font-size: 0.7rem;
-        font-weight: 600;
+        color: var(--bb-muted);
+        font-size: 0.68rem;
+        font-weight: 700;
         cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
 
         &.is-on {
-          color: var(--bb-ink);
+          background: var(--bb-navy-soft);
+          color: var(--bb-navy);
 
           app-icon {
-            color: var(--bb-accent);
+            color: var(--bb-navy);
           }
         }
       }

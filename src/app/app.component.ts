@@ -29,8 +29,9 @@ import { CommandPaletteComponent } from './shared/command-palette/command-palett
         display: grid;
         grid-template-rows: auto 1fr auto;
         min-height: 100vh;
+        min-height: 100dvh;
         margin-left: var(--bb-sidebar);
-        padding-bottom: var(--bb-tabbar);
+        padding-bottom: calc(var(--bb-tabbar) + env(safe-area-inset-bottom, 0px));
       }
 
       .shell__main {

@@ -143,6 +143,10 @@
   margin-top: 0.6rem;
 }
 
+.hero__play-side {
+  display: none;
+}
+
 .hero__meta {
   display: flex;
   flex-wrap: wrap;
@@ -500,27 +504,122 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 899px) {
   .page {
-    gap: 2.25rem;
+    gap: 1.5rem;
+    padding: 14px 16px calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .hello {
+    gap: 0.2rem;
+
+    h1 {
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+  }
+
+  .hello__sub {
+    display: none;
   }
 
   .bento {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'hero' 'recent' 'focus' 'quick';
-    margin-top: -0.75rem;
+    grid-template-areas: 'hero' 'quick' 'recent';
+    gap: 12px;
+    margin-top: 0;
+  }
+
+  .tile--focus {
+    display: none;
   }
 
   .tile--hero {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 20px;
+    background: var(--bb-navy);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .tile--hero:hover {
+    box-shadow: none;
+  }
+
+  .hero__chip {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 0.72rem;
+  }
+
+  .hero__chip app-icon {
+    display: none;
+  }
+
+  .hero__copy {
+    flex: 1;
+    min-width: 0;
+    gap: 0.2rem;
+
+    h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: #fff;
+    }
+
+    p {
+      display: none;
+    }
+  }
+
+  .hero__actions,
+  .hero__play {
+    display: none;
+  }
+
+  .hero__play-side {
+    display: grid;
+    place-items: center;
+    flex: none;
+    min-height: 48px;
+    min-width: 88px;
+    padding: 0 20px;
+    border-radius: 12px;
+    border-color: #fff;
+    background: #fff;
+    color: var(--bb-navy);
+    font-weight: 700;
   }
 
   .hero__art {
     display: none;
   }
 
+  .tile--quick,
+  .tile--recent {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .quick {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .quick__item {
+    min-height: 64px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+  }
+
   .row-list {
     grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
 
   .bb-segmented {
@@ -528,6 +627,23 @@
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cats {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .cat {
+    padding: 12px;
+    border-radius: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    gap: 1.35rem;
   }
 }
 

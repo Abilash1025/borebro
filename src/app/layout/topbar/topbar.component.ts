@@ -123,23 +123,34 @@ import { UiIconComponent } from '../../shared/ui-icon/ui-icon.component';
 
       @media (max-width: 899px) {
         .top {
-          gap: 0.6rem;
+          gap: 8px;
+          height: var(--bb-topbar);
+          padding: 8px 12px;
         }
 
         .top__brand {
           display: inline-flex;
+          gap: 0.45rem;
+
+          strong {
+            font-size: 1.05rem;
+          }
         }
 
         .search {
           width: auto;
           flex: 1;
-          margin-left: auto;
-          max-width: 360px;
+          margin-left: 0;
+          max-width: none;
+          min-height: 40px;
+          padding: 0 0.7rem;
+          border-radius: 12px;
         }
 
         .search__keys,
         .top__surprise span,
-        .streak__label {
+        .streak__label,
+        .streak {
           display: none;
         }
 
@@ -148,15 +159,16 @@ import { UiIconComponent } from '../../shared/ui-icon/ui-icon.component';
         }
 
         .top__surprise {
-          width: 36px;
-          height: 36px;
+          width: 44px;
+          height: 44px;
           padding: 0;
+          border-radius: 12px;
         }
       }
 
       @media (max-width: 420px) {
-        .top__brand strong {
-          display: none;
+        .search__text {
+          font-size: 0.82rem;
         }
       }
     `,

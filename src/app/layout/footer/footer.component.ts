@@ -72,6 +72,26 @@ import { UiIconComponent } from '../../shared/ui-icon/ui-icon.component';
           }
         }
       }
+
+      @media (max-width: 899px) {
+        .footer {
+          padding: 0.85rem 16px 1rem;
+        }
+
+        .footer__inner {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.55rem;
+        }
+
+        .links {
+          display: none;
+        }
+
+        .note {
+          font-size: 0.78rem;
+        }
+      }
     `,
   ],
 })

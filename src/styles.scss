@@ -70,7 +70,8 @@
 @media (max-width: 899px) {
   :root {
     --bb-sidebar: 0px;
-    --bb-tabbar: 64px;
+    --bb-tabbar: 72px;
+    --bb-topbar: 56px;
   }
 }
 
@@ -469,6 +470,31 @@ svg {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
   gap: 0.9rem;
+}
+
+@media (max-width: 899px) {
+  .bb-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .bb-chip {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 0.81rem;
+  }
+
+  .bb-section__head {
+    align-items: center;
+  }
+
+  .bb-section__head h2 {
+    font-size: 1rem;
+  }
+
+  .bb-section__head p {
+    display: none;
+  }
 }
 
 .bb-empty {

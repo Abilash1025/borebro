@@ -14,7 +14,7 @@
         <h2>{{ dailyGame.name }}</h2>
         <p>{{ dailyGame.tagline }}</p>
         <div class="hero__actions">
-          <a class="bb-btn bb-btn--lg" [routerLink]="['/play', dailyGame.id]">
+          <a class="bb-btn bb-btn--lg hero__play" [routerLink]="['/play', dailyGame.id]">
             <app-icon name="play" [size]="16" [filled]="true" />
             Play now
           </a>
@@ -28,6 +28,9 @@
           </span>
         </div>
       </div>
+      <a class="bb-btn bb-btn--lg hero__play-side" [routerLink]="['/play', dailyGame.id]">
+        Play
+      </a>
       <div class="hero__art" aria-hidden="true">
         <span class="hero__ring"></span>
         <app-toy-art [id]="dailyGame.id" [size]="112" />

@@ -54,6 +54,9 @@ import { UiIconComponent } from '../ui-icon/ui-icon.component';
         <ng-container *ngTemplateOutlet="pin" />
 
         <div class="card__head">
+          <span class="card__art card__art--desk" aria-hidden="true">
+            <app-toy-art [id]="toy.id" [size]="22" />
+          </span>
           <div class="card__body">
             <h3 class="card__title">
               <a class="card__link" [routerLink]="['/play', toy.id]">{{ toy.name }}</a>
@@ -314,6 +317,14 @@ import { UiIconComponent } from '../ui-icon/ui-icon.component';
         transition: transform 220ms var(--bb-ease);
       }
 
+      .card__art--desk {
+        display: none;
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        flex-shrink: 0;
+      }
+
       .card--compact:hover .card__art {
         transform: rotate(-4deg) scale(1.04);
       }
@@ -333,6 +344,59 @@ import { UiIconComponent } from '../ui-icon/ui-icon.component';
 
       .card--compact .card__fav:hover {
         background: var(--bb-bg-deep);
+      }
+
+      @media (max-width: 899px) {
+        .card:not(.card--compact) {
+          grid-template-rows: auto;
+          min-height: 112px;
+          padding: 12px;
+        }
+
+        .card:not(.card--compact) .card__screen,
+        .card:not(.card--compact) .card__tagline,
+        .card:not(.card--compact) .card__best--chip {
+          display: none;
+        }
+
+        .card:not(.card--compact) .card__art--desk {
+          display: grid;
+        }
+
+        .card:not(.card--compact) .card__head {
+          align-items: start;
+          padding: 0;
+          padding-right: 1.6rem;
+        }
+
+        .card:not(.card--compact) .card__title {
+          font-size: 0.9rem;
+          flex-wrap: wrap;
+        }
+
+        .card:not(.card--compact) .card__link {
+          white-space: normal;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+        }
+
+        .card:not(.card--compact) .card__sub {
+          white-space: normal;
+          line-height: 1.3;
+        }
+
+        .card:not(.card--compact) .card__fav {
+          top: 6px;
+          right: 6px;
+          width: 40px;
+          height: 40px;
+          background: transparent;
+        }
+
+        .card--compact {
+          min-height: 64px;
+        }
       }
 
       @media (prefers-reduced-motion: reduce) {
