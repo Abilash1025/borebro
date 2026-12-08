@@ -241,6 +241,7 @@ export class CommandPaletteComponent {
     this.query.set('');
     this.activeIndex.set(0);
     this.document.body.style.overflow = 'hidden';
+    this.document.documentElement.style.overflow = 'hidden';
     setTimeout(() => this.input()?.nativeElement.focus());
   }
 
@@ -252,5 +253,6 @@ export class CommandPaletteComponent {
 
   private unlockScroll(): void {
     this.document.body.style.overflow = '';
+    this.document.documentElement.style.overflow = '';
   }
 }

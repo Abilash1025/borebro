@@ -193,12 +193,14 @@
     order: 3;
     flex-wrap: nowrap;
     gap: 8px;
+    width: 100%;
     max-width: 100%;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
-    margin: 0 -16px;
-    padding: 0 16px;
+    margin: 0;
+    padding: 0 2px;
   }
 
   .toolbar {
@@ -229,8 +231,10 @@
 
   .bb-segmented {
     display: grid;
+    width: 100%;
+    max-width: 100%;
     grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    grid-auto-columns: minmax(0, 1fr);
   }
 
   .bb-segmented button {

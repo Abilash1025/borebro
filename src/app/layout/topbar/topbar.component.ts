@@ -124,8 +124,11 @@ import { UiIconComponent } from '../../shared/ui-icon/ui-icon.component';
       @media (max-width: 899px) {
         .top {
           gap: 8px;
+          width: 100%;
+          max-width: 100%;
           height: var(--bb-topbar);
           padding: 8px 12px;
+          box-sizing: border-box;
         }
 
         .top__brand {

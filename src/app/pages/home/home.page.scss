@@ -606,6 +606,10 @@
     border-radius: 16px;
   }
 
+  .recent {
+    margin-inline: 0;
+  }
+
   .quick {
     grid-template-columns: 1fr 1fr;
     gap: 8px;
@@ -623,11 +627,18 @@
   }
 
   .bb-segmented {
+    display: flex;
     flex-wrap: nowrap;
+    width: 100%;
     max-width: 100%;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .bb-segmented::-webkit-scrollbar {
+    display: none;
   }
 
   .cats {
